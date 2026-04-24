@@ -15,10 +15,12 @@ test-backend:
 build-backend:
 	./gradlew :backend:bootJar
 
-# Wipe the local H2 database file (when migrations change during dev)
+# Wipe the local H2 database file (when migrations change during dev).
+# Gradle runs :backend tasks with the backend/ module as the working directory,
+# so the H2 file actually lives at backend/data/. Cover both just in case.
 wipe-db:
-	rm -rf data/
+	rm -rf backend/data/ data/
 
 clean:
 	./gradlew clean
-	rm -rf data/
+	rm -rf backend/data/ data/
