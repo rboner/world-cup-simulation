@@ -37,4 +37,29 @@ class SeedDataIntegrationTest {
             assertThat(n).as("confederation %s", conf).isGreaterThanOrEqualTo(1);
         }
     }
+
+    @Test
+    void seedsExactly12Groups() {
+        Integer count = jdbc.queryForObject("SELECT COUNT(*) FROM groups", Integer.class);
+        assertThat(count).isEqualTo(12);
+    }
+
+    @Test
+    void groupsAreNamedAThroughL() {
+        java.util.List<String> names = jdbc.queryForList(
+                "SELECT name FROM groups ORDER BY name", String.class);
+        assertThat(names).containsExactly(
+                "A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L");
+    }
+
+    @Test
+    void singletonTournamentRowExistsInSetupStage() {
+        String stage = jdbc.queryForObject(
+                "SELECT stage FROM tournament WHERE id = 1", String.class);
+        assertThat(stage).isEqualTo("SETUP");
+
+        Integer count = jdbc.queryForObject(
+                "SELECT COUNT(*) FROM tournament", Integer.class);
+        assertThat(count).isEqualTo(1);
+    }
 }
