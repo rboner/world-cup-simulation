@@ -76,6 +76,10 @@ Spring's `TextWebSocketHandler`. Extracts `streamId` from session URI. Calls `se
 
 ---
 
+## Completion note
+
+**Plan 5 complete (2026-04-25).** WS streaming operational. Integration test verifies REST → WS → SKIP → match COMPLETED end-to-end. 64 backend tests pass.
+
 ## What's Next
 
 **Plan 6 — Frontend Foundation.** Vite + React 18 + TypeScript scaffold, Tailwind with Stitch design tokens, app shell, routing, placeholder pages.
