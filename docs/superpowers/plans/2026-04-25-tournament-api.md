@@ -3342,6 +3342,10 @@ git commit -m "plan(tournament-api): mark Plan 4 complete"
 
 ---
 
+## Completion note
+
+**Plan 4 complete (2026-04-25).** Full tournament runnable via REST: reset → 3 matchdays → R32 → R16 → QF → SF → FINAL → COMPLETE with champion. 62 backend tests green. End-to-end test executes in ~1.5s.
+
 ## What's Next
 
 **Plan 5 — WebSocket Streaming.** Adds `POST /matches/{id}/watch` and `/ws/matches/{streamId}` so a match can be watched live at 1× / 2× / skip speeds. Reuses the engine (events are precomputed) and the WS layer is pure pacing + JSON framing.
