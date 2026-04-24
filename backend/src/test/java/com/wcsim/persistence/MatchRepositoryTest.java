@@ -92,6 +92,10 @@ class MatchRepositoryTest {
         repo.flush();
 
         List<Match> groupPending = repo.findByStageAndStatus(MatchStage.GROUP, MatchStatus.PENDING);
-        assertThat(groupPending).extracting(Match::getKickoffOrder).contains(10).doesNotContain(11);
+        // Assertions scoped to the matches we just created, not the seeded fixture set.
+        boolean foundOurPending = groupPending.stream().anyMatch(x -> x.getId().equals(pending.getId()));
+        boolean foundOurCompleted = groupPending.stream().anyMatch(x -> x.getId().equals(completed.getId()));
+        assertThat(foundOurPending).isTrue();
+        assertThat(foundOurCompleted).isFalse();
     }
 }

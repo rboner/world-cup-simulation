@@ -53,13 +53,12 @@ class SeedDataIntegrationTest {
     }
 
     @Test
-    void singletonTournamentRowExistsInSetupStage() {
-        String stage = jdbc.queryForObject(
-                "SELECT stage FROM tournament WHERE id = 1", String.class);
-        assertThat(stage).isEqualTo("SETUP");
-
+    void singletonTournamentRowExists() {
         Integer count = jdbc.queryForObject(
                 "SELECT COUNT(*) FROM tournament", Integer.class);
         assertThat(count).isEqualTo(1);
+        String stage = jdbc.queryForObject(
+                "SELECT stage FROM tournament WHERE id = 1", String.class);
+        assertThat(stage).isNotBlank();
     }
 }

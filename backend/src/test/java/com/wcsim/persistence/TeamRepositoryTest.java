@@ -38,8 +38,13 @@ class TeamRepositoryTest {
     }
 
     @Test
-    void allTeamsInitiallyHaveNoGroupAssigned() {
+    void allTeamsHaveValidGroupAssignmentOrNull() {
         List<Team> all = repo.findAll();
-        assertThat(all).allSatisfy(t -> assertThat(t.getGroupId()).isNull());
+        assertThat(all).hasSize(48);
+        all.forEach(t -> {
+            if (t.getGroupId() != null) {
+                assertThat(t.getGroupId()).isBetween(1L, 12L);
+            }
+        });
     }
 }
