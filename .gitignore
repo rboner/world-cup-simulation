@@ -1,0 +1,44 @@
+# ---- Gradle / build ----
+.gradle/
+build/
+out/
+**/build/
+
+# ---- Java ----
+*.class
+*.log
+hs_err_pid*.log
+
+# ---- IDE ----
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+*.code-workspace
+.project
+.classpath
+.settings/
+
+# ---- OS ----
+.DS_Store
+Thumbs.db
+
+# ---- App-specific ----
+# H2 file-mode DB file created at runtime
+wcsim.mv.db
+wcsim.trace.db
+*.lock.db
+
+# Seeder output (Plan 2): scraped JSON + Playwright cache
+seeder/scraped/
+seeder/.cache/
+seeder/issues-*.log
+
+# Frontend (Plan 6)
+node_modules/
+frontend/dist/
+frontend/.vite/
+frontend/reference/
+
+# Planning artifacts are tracked — do not ignore docs/
