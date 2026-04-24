@@ -72,12 +72,12 @@ desktop_app/
 
 | Entity | Key fields | Notes |
 |---|---|---|
-| `Tournament` | `id=1` (singleton), `name`, `stage` (SETUP / GROUP / R32 / R16 / QF / SF / FINAL / COMPLETE), `champion_team_id` (nullable) | Exactly one row. "Reset tournament" re-seeds. |
+| `Tournament` | `id=1` (singleton), `name`, `stage` (SETUP / GROUP / R32 / R16 / QF / SF / FINAL / COMPLETE), `champion_team_id` (nullable), `tournament_version` (int, starts at 1, increments on reset) | Exactly one row. "Reset tournament" re-seeds and bumps `tournament_version` so successive resets produce different group draws. |
 | `Team` | `id`, `name`, `code`, `flag_emoji`, `confederation`, `group_id` (nullable), `rating` (derived) | 48 rows, seeded from FM data. |
 | `Player` | `id`, `team_id`, `name`, `position`, `sub_position`, `age`, `jersey_number`, `attributes` (JSON) | ~1,250 rows. `attributes` holds ~40 FM fields on a 1–20 scale. |
 | `Group` | `id`, `name` (A–L), `tournament_id` | 12 groups of 4. |
 | `Match` | `id`, `stage`, `home_team_id`, `away_team_id`, `matchday` (nullable for knockouts), `kickoff_order`, `status` (PENDING / LIVE / COMPLETED), `home_score`, `away_score`, `home_source`, `away_source` (nullable text, e.g. "Winner of M89") | `*_source` allows persisting unresolved knockout matches. |
-| `MatchEvent` | `id`, `match_id`, `minute`, `type` (GOAL / YELLOW / RED / SUB / KICKOFF / HALFTIME / FULLTIME / SHOT_OFF_TARGET / SAVE), `primary_player_id`, `secondary_player_id` (nullable), `team_id`, `description` | Event log = source of truth. Match stats (possession, shots) aggregated from events at read time. |
+| `MatchEvent` | `id`, `match_id`, `minute`, `type` (GOAL / YELLOW / RED / SUB / KICKOFF / HALFTIME / FULLTIME / SHOT_OFF_TARGET / SAVE), `primary_player_id`, `secondary_player_id` (nullable), `team_id`, `description` | Event log = source of truth. Match stats (possession, shots) aggregated from events at read time. `description` is a short rendered sentence built from a per-event-type template at generation time (e.g. `GOAL` → "{scorer} finishes from the {zone} — assist by {assister}"). Templates live in `engine.EventDescriptionTemplates` (Phase 4). Frontend uses it directly on the EventTimeline; no client-side rendering of event data. |
 
 ### Re-sim cascade
 
@@ -106,6 +106,8 @@ Stored as a JSON column (H2 + Hibernate supports cleanly). Engine reads a curate
 Pure Java. No Spring. No I/O. Takes `MatchInput(homeLineup, awayLineup, seed)` where each `Lineup` contains 11 starters + up to 12 bench players with their full attribute records. Returns `List<MatchEvent>` — the **entire match is precomputed synchronously**; the WebSocket layer is responsible for pacing delivery to the client. Seeded `Random` → reproducible outcomes, unit-testable as plain Java.
 
 **Why precompute and pace, rather than live-tick the engine in sync with WS sends?** Simpler engine (no threading, no WS coupling), simpler disconnect handling (events already exist in memory; server flushes to DB and closes), and the engine remains a pure function testable without a container. User-visible behavior is identical — events arrive at the client minute-by-minute either way.
+
+**Starting-XI selection.** The 11 starters per team per match are chosen deterministically from the 23–26-player squad: top 11 by position-weighted composite score (same formula as team rating) fitting a 4-4-2 quota (1 GK / 4 DEF / 4 MID / 2 ATT). Next 12 ranked players form the bench (used for subs). Selection is stable per `(match_id, attempt_number)` so the same seed always yields the same lineup; re-sim increments `attempt_number` and may pick a slightly different bench ordering but the XI stays stable unless the squad itself changes.
 
 ### Team rating
 
@@ -182,6 +184,8 @@ SETUP → GROUP → R32 → R16 → QF → SF → FINAL → COMPLETE
 ```
 
 Each transition fires automatically when all matches in the current stage are `COMPLETED`. Controllers cannot skip stages.
+
+**Startup recovery.** On backend startup, any `Match` with `status=LIVE` (left over from a JVM crash mid-stream) is reset: events for that match are deleted, `status` → `PENDING`, scores nulled. `Tournament.stage` is unchanged. User sees the match as pending again on page load — no ghost LIVE state.
 
 ### Bracket seeding
 
@@ -472,8 +476,10 @@ Rough phasing (details defined in implementation plan):
 
 ## 13. Risks & Open Items
 
+- **FMInside data model mismatch.** Pre-flight check before Phase 3: confirm FMInside exposes national-team squad pages with WC 2026 call-up rosters. If the site is organized by club teams only (with players tagged by nationality), the seeder becomes a two-stage operation: (1) source "who was called up" from FIFA.com / news sources (hand-maintained list in `teams.yaml`), (2) FMInside for per-player attributes. 15-minute browser check; if confirmed, update §10 and this risks list.
 - **FMInside structure drift.** Scraper breaks if site re-themes. Mitigation: committed output means breakage only hurts re-seeding, not runtime.
 - **FM 2026 data availability.** Confirm in Phase 3 that the site has 2026-version data. Fallback: latest-available FM attributes, age-adjusted.
+- **Stitch screen complexity.** The spec treats the 5 Stitch screens as layouts of glass cards, tables, and event timelines. If any screen turns out to have materially more complex components (e.g. an interactive pitch heatmap, a 3D bracket animation), Phase 8/9 scope expands. Download and inspect the Stitch HTML early in Phase 8 to detect this before estimating.
 - **2026 bracket template.** Spec assumes FIFA's published structure (12 groups → top 2 + best 8 thirds → R32). Exact pairing source confirmed in Phase 5 before BracketBuilder is coded.
 - **Engine realism tuning.** Per-minute constants in §6 are initial estimates; Phase 4 calibrates against a 10k-match harness until distributions match historical WC data.
 - **WebSocket reconnection.** No stream resume in v1. Documented in §8.
