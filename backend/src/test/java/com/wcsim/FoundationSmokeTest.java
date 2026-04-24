@@ -38,8 +38,9 @@ class FoundationSmokeTest {
         assertThat(teamRepo.count()).isEqualTo(48);
         assertThat(groupRepo.count()).isEqualTo(12);
 
-        // Plan 2 will populate these, but Plan 1 leaves them empty.
-        assertThat(playerRepo.count()).isEqualTo(0);
+        // Plan 2 seeded players via V4.
+        assertThat(playerRepo.count()).isGreaterThanOrEqualTo(500);
+        // Matches and events come in Plans 4/5.
         assertThat(matchRepo.count()).isEqualTo(0);
         assertThat(eventRepo.count()).isEqualTo(0);
     }

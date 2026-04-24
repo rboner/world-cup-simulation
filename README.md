@@ -9,7 +9,7 @@ Under active development. See [`docs/superpowers/specs/`](docs/superpowers/specs
 ## Stack
 
 - **Backend:** Java 21, Spring Boot 3, H2 file-mode, Flyway, JPA, WebSocket (raw)
-- **Seeder:** Playwright-Java (scrapes FM-community site once; output committed)
+- **Seeder:** Java 21 + picocli + Jackson CSV (processes a Kaggle EA FC 25 dataset once; output committed as `V4__seed_players.sql`). See [seeder/README.md](seeder/README.md).
 - **Frontend:** Vite + React 18 + TypeScript + TailwindCSS + TanStack Query + Zustand + Framer Motion
 
 ## Prerequisites
@@ -31,7 +31,7 @@ Verify: `curl http://localhost:8080/api/health` returns `{"status":"UP"}`.
 
 ```
 backend/    Spring Boot 3 app — API, persistence, engine (later phases)
-seeder/     Playwright-Java CLI that scrapes FM 2026 player attributes (Plan 2)
+seeder/     Java CLI that converts a Kaggle EA FC CSV → V4__seed_players.sql (Plan 2)
 frontend/   Vite + React UI (Plan 6 onwards)
 docs/       Specs + implementation plans
 ```

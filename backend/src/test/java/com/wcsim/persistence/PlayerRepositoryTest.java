@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -55,9 +56,28 @@ class PlayerRepositoryTest {
     }
 
     @Test
-    void findByTeamIdReturnsEmptyListUntilPlayersAreSeeded() {
-        // Plan 2 seeds ~1250 players via V4. For now, no players exist.
+    void v4SeedsAtLeast500Players() {
+        assertThat(repo.count()).isGreaterThanOrEqualTo(500);
+    }
+
+    @Test
+    void everyTeamHasAtLeast15Players() {
+        long total = teamRepo.count();
+        assertThat(total).isEqualTo(48);
+        long teamsWithEnough = teamRepo.findAll().stream()
+                .filter(t -> repo.findByTeamId(t.getId()).size() >= 15)
+                .count();
+        assertThat(teamsWithEnough).isEqualTo(48);
+    }
+
+    @Test
+    void brazilSquadHasJsonAttributesPopulated() {
         Team brazil = teamRepo.findByCode("BRA").orElseThrow();
-        assertThat(repo.findByTeamId(brazil.getId())).isEmpty();
+        List<Player> squad = repo.findByTeamId(brazil.getId());
+        assertThat(squad).isNotEmpty();
+        for (Player p : squad) {
+            assertThat(p.getAttributes()).as("attrs for %s", p.getName()).isNotEmpty();
+            p.getAttributes().values().forEach(v -> assertThat(v).isBetween(1, 20));
+        }
     }
 }
