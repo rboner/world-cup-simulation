@@ -630,7 +630,7 @@ CREATE INDEX idx_matches_matchday  ON matches(matchday);
 CREATE TABLE match_event (
     id                   BIGINT       NOT NULL AUTO_INCREMENT PRIMARY KEY,
     match_id             BIGINT       NOT NULL,
-    minute               INT          NOT NULL,
+    match_minute         INT          NOT NULL,  -- `minute` is an H2 2.x reserved keyword
     type                 VARCHAR(32)  NOT NULL,
     primary_player_id    BIGINT,
     secondary_player_id  BIGINT,
@@ -2008,7 +2008,7 @@ public class MatchEvent {
     @Column(name = "match_id", nullable = false)
     private Long matchId;
 
-    @Column(nullable = false)
+    @Column(name = "match_minute", nullable = false)
     private int minute;
 
     @Enumerated(EnumType.STRING)
