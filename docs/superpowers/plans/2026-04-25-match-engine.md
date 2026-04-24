@@ -1396,6 +1396,10 @@ git commit -m "plan(engine): mark Plan 3 complete"
 
 ---
 
+## Completion note
+
+**Plan 3 complete (2026-04-25).** Match engine operational — 33 engine tests green (PositionScorer 5, LineupSelector 5, WeightedRandom 6, EventDescriptions 6, MatchEngine 8, CalibrationHarness 3). 10k-match harness runs in <1s. `P_SHOT_BASE` tuned up from 0.12 → 0.14 during calibration to land mean-goals-per-match solidly inside the [1.5, 4.0] target range. Full backend suite: 61 tests green.
+
 ## What's Next
 
 **Plan 4 — Tournament Service + REST API.** Wires the match engine into a Spring service that: draws groups, generates match fixtures, orchestrates `Watch / SimMatchday / SimToNextRound` controls, handles re-sim cascade, and exposes everything via the REST endpoints specified in the design.
