@@ -1151,9 +1151,10 @@ class TeamRepositoryTest {
     }
 
     @Test
-    void findByConfederationUefaReturns16Teams() {
+    void findByConfederationUefaReturns18Teams() {
+        // 16 main UEFA qualifiers + 2 UEFA play-off winners (HUN, TUR) in V2 seed = 18
         List<Team> uefa = repo.findByConfederation(Confederation.UEFA);
-        assertThat(uefa).hasSize(16);
+        assertThat(uefa).hasSize(18);
     }
 
     @Test
