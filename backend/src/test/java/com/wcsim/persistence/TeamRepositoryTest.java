@@ -1,0 +1,45 @@
+package com.wcsim.persistence;
+
+import com.wcsim.domain.Team;
+import com.wcsim.domain.enums.Confederation;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+
+import java.util.List;
+import java.util.Optional;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+@SpringBootTest
+class TeamRepositoryTest {
+
+    @Autowired
+    private TeamRepository repo;
+
+    @Test
+    void loadsAll48SeededTeams() {
+        assertThat(repo.count()).isEqualTo(48);
+    }
+
+    @Test
+    void findByCodeReturnsBrazil() {
+        Optional<Team> brazil = repo.findByCode("BRA");
+        assertThat(brazil).isPresent();
+        assertThat(brazil.get().getName()).isEqualTo("Brazil");
+        assertThat(brazil.get().getConfederation()).isEqualTo(Confederation.CONMEBOL);
+    }
+
+    @Test
+    void findByConfederationUefaReturns18Teams() {
+        // 16 main UEFA qualifiers + 2 UEFA play-off winners (HUN, TUR) in V2 seed = 18
+        List<Team> uefa = repo.findByConfederation(Confederation.UEFA);
+        assertThat(uefa).hasSize(18);
+    }
+
+    @Test
+    void allTeamsInitiallyHaveNoGroupAssigned() {
+        List<Team> all = repo.findAll();
+        assertThat(all).allSatisfy(t -> assertThat(t.getGroupId()).isNull());
+    }
+}
