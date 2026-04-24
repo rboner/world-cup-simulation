@@ -1,0 +1,200 @@
+# WC 2026 qualified national teams.
+# `fifaNationStrings` holds the nationality variants the EA FC CSV may use.
+
+- code: USA
+  name: United States
+  confederation: CONCACAF
+  fifaNationStrings: [United States]
+- code: CAN
+  name: Canada
+  confederation: CONCACAF
+  fifaNationStrings: [Canada]
+- code: MEX
+  name: Mexico
+  confederation: CONCACAF
+  fifaNationStrings: [Mexico]
+- code: PAN
+  name: Panama
+  confederation: CONCACAF
+  fifaNationStrings: [Panama]
+- code: JAM
+  name: Jamaica
+  confederation: CONCACAF
+  fifaNationStrings: [Jamaica]
+- code: CRC
+  name: Costa Rica
+  confederation: CONCACAF
+  fifaNationStrings: [Costa Rica]
+
+- code: BRA
+  name: Brazil
+  confederation: CONMEBOL
+  fifaNationStrings: [Brazil]
+- code: ARG
+  name: Argentina
+  confederation: CONMEBOL
+  fifaNationStrings: [Argentina]
+- code: URU
+  name: Uruguay
+  confederation: CONMEBOL
+  fifaNationStrings: [Uruguay]
+- code: COL
+  name: Colombia
+  confederation: CONMEBOL
+  fifaNationStrings: [Colombia]
+- code: ECU
+  name: Ecuador
+  confederation: CONMEBOL
+  fifaNationStrings: [Ecuador]
+- code: PAR
+  name: Paraguay
+  confederation: CONMEBOL
+  fifaNationStrings: [Paraguay]
+
+- code: FRA
+  name: France
+  confederation: UEFA
+  fifaNationStrings: [France]
+- code: ESP
+  name: Spain
+  confederation: UEFA
+  fifaNationStrings: [Spain]
+- code: ENG
+  name: England
+  confederation: UEFA
+  fifaNationStrings: [England]
+- code: GER
+  name: Germany
+  confederation: UEFA
+  fifaNationStrings: [Germany]
+- code: POR
+  name: Portugal
+  confederation: UEFA
+  fifaNationStrings: [Portugal]
+- code: NED
+  name: Netherlands
+  confederation: UEFA
+  fifaNationStrings: [Netherlands, Holland]
+- code: ITA
+  name: Italy
+  confederation: UEFA
+  fifaNationStrings: [Italy]
+- code: BEL
+  name: Belgium
+  confederation: UEFA
+  fifaNationStrings: [Belgium]
+- code: CRO
+  name: Croatia
+  confederation: UEFA
+  fifaNationStrings: [Croatia]
+- code: SUI
+  name: Switzerland
+  confederation: UEFA
+  fifaNationStrings: [Switzerland]
+- code: DEN
+  name: Denmark
+  confederation: UEFA
+  fifaNationStrings: [Denmark]
+- code: AUT
+  name: Austria
+  confederation: UEFA
+  fifaNationStrings: [Austria]
+- code: POL
+  name: Poland
+  confederation: UEFA
+  fifaNationStrings: [Poland]
+- code: SRB
+  name: Serbia
+  confederation: UEFA
+  fifaNationStrings: [Serbia]
+- code: SCO
+  name: Scotland
+  confederation: UEFA
+  fifaNationStrings: [Scotland]
+- code: NOR
+  name: Norway
+  confederation: UEFA
+  fifaNationStrings: [Norway]
+- code: HUN
+  name: Hungary
+  confederation: UEFA
+  fifaNationStrings: [Hungary]
+- code: TUR
+  name: Türkiye
+  confederation: UEFA
+  fifaNationStrings: [Türkiye, Turkey]
+
+- code: JPN
+  name: Japan
+  confederation: AFC
+  fifaNationStrings: [Japan]
+- code: KOR
+  name: Korea Republic
+  confederation: AFC
+  fifaNationStrings: [Korea Republic, South Korea, Republic of Korea]
+- code: IRN
+  name: Iran
+  confederation: AFC
+  fifaNationStrings: [Iran, IR Iran, Islamic Republic of Iran]
+- code: AUS
+  name: Australia
+  confederation: AFC
+  fifaNationStrings: [Australia]
+- code: KSA
+  name: Saudi Arabia
+  confederation: AFC
+  fifaNationStrings: [Saudi Arabia]
+- code: QAT
+  name: Qatar
+  confederation: AFC
+  fifaNationStrings: [Qatar]
+- code: UZB
+  name: Uzbekistan
+  confederation: AFC
+  fifaNationStrings: [Uzbekistan]
+- code: IRQ
+  name: Iraq
+  confederation: AFC
+  fifaNationStrings: [Iraq]
+
+- code: MAR
+  name: Morocco
+  confederation: CAF
+  fifaNationStrings: [Morocco]
+- code: SEN
+  name: Senegal
+  confederation: CAF
+  fifaNationStrings: [Senegal]
+- code: EGY
+  name: Egypt
+  confederation: CAF
+  fifaNationStrings: [Egypt]
+- code: NGA
+  name: Nigeria
+  confederation: CAF
+  fifaNationStrings: [Nigeria]
+- code: ALG
+  name: Algeria
+  confederation: CAF
+  fifaNationStrings: [Algeria]
+- code: TUN
+  name: Tunisia
+  confederation: CAF
+  fifaNationStrings: [Tunisia]
+- code: CIV
+  name: Ivory Coast
+  confederation: CAF
+  fifaNationStrings: [Ivory Coast, Cote d'Ivoire, Côte d'Ivoire]
+- code: GHA
+  name: Ghana
+  confederation: CAF
+  fifaNationStrings: [Ghana]
+- code: CMR
+  name: Cameroon
+  confederation: CAF
+  fifaNationStrings: [Cameroon]
+
+- code: NZL
+  name: New Zealand
+  confederation: OFC
+  fifaNationStrings: [New Zealand]

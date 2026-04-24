@@ -1,0 +1,119 @@
+GK:
+  handling: 15
+  reflexes: 15
+  aerial_ability: 13
+  positioning: 14
+  composure: 13
+  shooting: 4
+  finishing: 4
+  pace: 9
+  passing: 10
+  tackling: 6
+  heading: 10
+  stamina: 12
+  aggression: 8
+
+CB:
+  handling: 5
+  reflexes: 7
+  aerial_ability: 15
+  positioning: 15
+  composure: 12
+  shooting: 7
+  finishing: 5
+  pace: 11
+  passing: 11
+  tackling: 16
+  heading: 16
+  stamina: 14
+  aggression: 13
+
+FB:
+  handling: 5
+  reflexes: 8
+  aerial_ability: 11
+  positioning: 13
+  composure: 12
+  shooting: 9
+  finishing: 8
+  pace: 14
+  passing: 13
+  tackling: 14
+  heading: 12
+  stamina: 16
+  aggression: 12
+
+DM:
+  handling: 5
+  reflexes: 8
+  aerial_ability: 13
+  positioning: 14
+  composure: 13
+  shooting: 10
+  finishing: 9
+  pace: 12
+  passing: 14
+  tackling: 15
+  heading: 13
+  stamina: 15
+  aggression: 13
+
+CM:
+  handling: 5
+  reflexes: 8
+  aerial_ability: 11
+  positioning: 13
+  composure: 14
+  shooting: 12
+  finishing: 11
+  pace: 13
+  passing: 16
+  tackling: 12
+  heading: 11
+  stamina: 15
+  aggression: 11
+
+AM:
+  handling: 5
+  reflexes: 8
+  aerial_ability: 10
+  positioning: 14
+  composure: 15
+  shooting: 14
+  finishing: 13
+  pace: 14
+  passing: 16
+  tackling: 8
+  heading: 10
+  stamina: 14
+  aggression: 9
+
+WG:
+  handling: 5
+  reflexes: 8
+  aerial_ability: 9
+  positioning: 13
+  composure: 13
+  shooting: 14
+  finishing: 13
+  pace: 17
+  passing: 13
+  tackling: 9
+  heading: 9
+  stamina: 15
+  aggression: 10
+
+ST:
+  handling: 5
+  reflexes: 8
+  aerial_ability: 14
+  positioning: 15
+  composure: 15
+  shooting: 16
+  finishing: 17
+  pace: 15
+  passing: 12
+  tackling: 6
+  heading: 14
+  stamina: 14
+  aggression: 10

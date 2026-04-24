@@ -40,3 +40,5 @@ frontend/.vite/
 frontend/reference/
 
 # Planning artifacts are tracked — do not ignore docs/
+seeder/data/*
+!seeder/data/.gitkeep
