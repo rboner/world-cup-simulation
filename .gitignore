@@ -1,6 +1,5 @@
 # ---- Gradle / build ----
 .gradle/
-build/
 out/
 **/build/
 
@@ -33,7 +32,6 @@ wcsim.trace.db
 # Seeder output (Plan 2): scraped JSON + Playwright cache
 seeder/scraped/
 seeder/.cache/
-seeder/issues-*.log
 
 # Frontend (Plan 6)
 node_modules/
