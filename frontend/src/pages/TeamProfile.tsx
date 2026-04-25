@@ -32,7 +32,13 @@ export function TeamProfile() {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
         <div className="lg:col-span-4 space-y-6 lg:space-y-8">
-          {marquee && <MarqueePlayerCard player={marquee.player} photoUrl={marquee.photoUrl} />}
+          {marquee && (
+            <MarqueePlayerCard
+              key={`${marquee.player.id}:${marquee.photoUrl ?? ''}`}
+              player={marquee.player}
+              photoUrl={marquee.photoUrl}
+            />
+          )}
           <SlotPlaceholder label="UPCOMING MATCHES" />
         </div>
         <div className="lg:col-span-8 space-y-6 lg:space-y-8">
@@ -82,7 +88,7 @@ function overallRating(p: Player): number {
 
 function topAttrs(p: Player, n: number): Array<{ key: string; value: number }> {
   return Object.entries(p.attributes)
-    .filter(([, v]) => typeof v === 'number')
+    .filter(([, v]) => typeof v === 'number' && Number.isFinite(v))
     .map(([key, value]) => ({ key, value: value as number }))
     .sort((a, b) => b.value - a.value)
     .slice(0, n)
