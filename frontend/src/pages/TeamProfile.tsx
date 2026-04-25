@@ -2,6 +2,7 @@ import { useParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { motion } from 'framer-motion'
 import { api, type Player } from '../api/client'
+import { computeAge } from '../utils/age'
 
 const POS_LABEL: Record<Player['position'], string> = {
   GK: 'Goalkeepers',
@@ -111,7 +112,7 @@ function PlayerCard({ player, keyAttrs }: { player: Player; keyAttrs: string[] }
         <div className="text-label-caps uppercase text-on-surface-variant">{player.subPosition}</div>
       </div>
       <div className="text-body-md text-on-surface-variant mb-3">
-        Age {player.age}
+        Age {computeAge(player.birthDate) ?? '—'}
         {player.jerseyNumber != null && ` • #${player.jerseyNumber}`}
       </div>
       <div className="space-y-1.5">

@@ -50,6 +50,6 @@ public class TeamController {
     private PlayerResponse toPlayerResponse(Player p) {
         return new PlayerResponse(
                 p.getId(), p.getName(), p.getPosition(), p.getSubPosition(),
-                p.getAge(), p.getJerseyNumber(), p.getAttributes(), p.getPhotoUrl());
+                p.getBirthDate(), p.getJerseyNumber(), p.getAttributes(), p.getPhotoUrl());
     }
 }

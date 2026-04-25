@@ -63,7 +63,8 @@ export type Player = {
   id: number; name: string
   position: 'GK' | 'DEF' | 'MID' | 'ATT'
   subPosition: string
-  age: number; jerseyNumber: number | null
+  birthDate: string | null  // ISO date "YYYY-MM-DD"; age computed client-side
+  jerseyNumber: number | null
   attributes: Record<string, number>
   photoUrl: string | null
 }
