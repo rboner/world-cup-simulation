@@ -29,6 +29,7 @@ export function TeamProfile() {
   const { team, players } = squadData
 
   const marquee = pickMarquee(players, team.code)
+  const rankedSquad = [...players].sort((a, b) => overallRating(b) - overallRating(a))
   const upcoming = (matches ?? [])
     .filter((m) => m.status === 'PENDING')
     .sort(
@@ -57,7 +58,7 @@ export function TeamProfile() {
           <ScheduleCard label={stageLabel} matches={upcoming} />
         </div>
         <div className="lg:col-span-8 space-y-6 lg:space-y-8">
-          <SlotPlaceholder label="26-MAN SQUAD LIST" />
+          <SquadTable players={rankedSquad} />
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
             <SlotPlaceholder label="TEAM TACTICS" />
             <SlotPlaceholder label="PREDICTED WIN %" />
@@ -82,6 +83,13 @@ const KEY_ATTRS: Record<Player['position'], string[]> = {
   DEF: ['tackling', 'heading', 'positioning', 'pace'],
   MID: ['passing', 'composure', 'stamina', 'shooting'],
   ATT: ['shooting', 'finishing', 'pace', 'positioning'],
+}
+
+const POSITION_CHIP: Record<Player['position'], string> = {
+  GK: 'bg-blue-500/10 text-blue-400 border-blue-500/20',
+  DEF: 'bg-orange-500/10 text-orange-400 border-orange-500/20',
+  MID: 'bg-primary/10 text-primary border-primary/20',
+  ATT: 'bg-red-500/10 text-red-400 border-red-500/20',
 }
 
 const STAGE_LABEL: Record<Tournament['stage'], string> = {
@@ -352,6 +360,68 @@ function ScheduleRow({ match }: { match: Match }) {
         <span className="text-body-md font-bold uppercase truncate text-right">{away}</span>
       </div>
     </Link>
+  )
+}
+
+function SquadTable({ players }: { players: Player[] }) {
+  return (
+    <div className="glass-card !rounded-2xl !p-0 overflow-hidden">
+      <div className="px-6 md:px-8 py-5 border-b border-white/10 bg-white/5">
+        <h4 className="text-headline-md font-display tracking-tight">
+          {players.length}-MAN SQUAD LIST
+        </h4>
+      </div>
+      <div className="overflow-x-auto">
+        <table className="w-full text-left border-collapse">
+          <thead>
+            <tr className="text-label-caps uppercase text-on-surface-variant border-b border-white/5">
+              <th className="px-6 md:px-8 py-3">Player</th>
+              <th className="px-3 py-3">Pos</th>
+              <th className="px-3 py-3 text-right">OVR</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-white/5">
+            {players.map((p) => (
+              <SquadRow key={p.id} player={p} />
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  )
+}
+
+function SquadRow({ player }: { player: Player }) {
+  const age = computeAge(player.birthDate)
+  return (
+    <tr className="hover:bg-white/[0.03] transition-colors">
+      <td className="px-6 md:px-8 py-4">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-full bg-surface-container-high border border-white/10 flex items-center justify-center text-body-md font-display text-on-surface-variant shrink-0">
+            {initials(player.name)}
+          </div>
+          <div className="min-w-0">
+            <p className="text-body-md font-bold uppercase truncate">{player.name}</p>
+            <p className="text-label-caps uppercase text-on-surface-variant">
+              {age != null ? `Age: ${age}` : '—'}
+              {player.jerseyNumber != null && ` · #${player.jerseyNumber}`}
+            </p>
+          </div>
+        </div>
+      </td>
+      <td className="px-3 py-4">
+        <span
+          className={`inline-block px-2 py-1 rounded text-label-caps uppercase border ${POSITION_CHIP[player.position]}`}
+        >
+          {player.subPosition || player.position}
+        </span>
+      </td>
+      <td className="px-3 py-4 text-right">
+        <span className="text-headline-md font-display tabular-nums">
+          {overallRating(player)}
+        </span>
+      </td>
+    </tr>
   )
 }
 
