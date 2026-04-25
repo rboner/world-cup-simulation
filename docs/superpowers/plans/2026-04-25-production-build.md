@@ -14,3 +14,13 @@
 5. Verify: `./gradlew :backend:bootJar` works, `java -jar` runs and serves the UI
 
 **Out of scope:** SSR, code splitting, asset optimization beyond Vite defaults.
+
+---
+
+## Completion note
+
+**Plan 12 verified (2026-04-25).** End-to-end production build proven:
+- `./gradlew :backend:bootJar` builds frontend (Vite), copies to static/, bundles 51 MB single JAR
+- `make run-jar` (with JDK 21) boots it; `/api/health` returns UP and `GET /` serves the React index.html (HTTP 200)
+
+**Remaining (deferred to a future session):** Playwright E2E test that drives the running JAR through reset → group sim → bracket draw → final → champion. Manual verification works today.
