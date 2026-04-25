@@ -45,6 +45,9 @@ backend/src/main/resources/static/
 # Playwright MCP screenshot/snapshot output
 .playwright-mcp/
 
+# Git worktrees (created by superpowers workflow)
+.worktrees/
+
 # Planning artifacts are tracked — do not ignore docs/
 seeder/data/*
 !seeder/data/.gitkeep
