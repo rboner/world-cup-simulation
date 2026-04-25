@@ -46,6 +46,19 @@ export type Bracket = {
   finalMatch: Match | null; thirdPlaceMatch: Match | null
 }
 
+export type TopScorerEntry = {
+  playerId: number; playerName: string; teamCode: string; goals: number
+}
+
+export type Dashboard = {
+  stage: Tournament['stage']
+  championTeamId: number | null
+  nextMatchId: number | null
+  topScorers: TopScorerEntry[]
+  matchesPlayed: number
+  matchesRemaining: number
+}
+
 async function http<T>(input: RequestInfo, init?: RequestInit): Promise<T> {
   const res = await fetch(input, init)
   if (!res.ok) throw new Error(`${res.status} ${res.statusText}`)
@@ -59,6 +72,7 @@ export const api = {
   team: (id: number) => http<Team>(`/api/teams/${id}`),
   groups: () => http<Group[]>('/api/groups'),
   bracket: () => http<Bracket>('/api/bracket'),
+  dashboard: () => http<Dashboard>('/api/dashboard'),
   matches: (params?: { stage?: string; status?: string; matchday?: number; teamId?: number }) => {
     const q = new URLSearchParams()
     if (params?.stage) q.set('stage', params.stage)
