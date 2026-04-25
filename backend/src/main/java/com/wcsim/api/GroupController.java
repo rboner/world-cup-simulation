@@ -44,7 +44,7 @@ public class GroupController {
         List<StandingsCalculator.Row> rows = standings.forGroup(g.getId());
         List<GroupStandingRow> dtoRows = rows.stream().map(r -> {
             Team t = teamRepo.findById(r.teamId()).orElseThrow();
-            return new GroupStandingRow(t.getId(), t.getCode(), t.getName(),
+            return new GroupStandingRow(t.getId(), t.getCode(), t.getName(), t.getFlagEmoji(),
                     r.played(), r.won(), r.drawn(), r.lost(),
                     r.goalsFor(), r.goalsAgainst(), r.goalDiff(), r.points());
         }).toList();

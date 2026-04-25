@@ -15,7 +15,7 @@ export type Team = {
 }
 
 export type GroupStandingRow = {
-  teamId: number; teamCode: string; teamName: string
+  teamId: number; teamCode: string; teamName: string; flagEmoji: string | null
   played: number; won: number; drawn: number; lost: number
   goalsFor: number; goalsAgainst: number; goalDiff: number; points: number
 }

@@ -14,14 +14,25 @@ export function Groups() {
   if (!data) return null
 
   return (
-    <div className="space-y-8">
-      <div>
-        <div className="text-label-caps uppercase text-on-surface-variant">Standings</div>
-        <div className="text-display-hero font-display tracking-tight">Group Stage</div>
-      </div>
+    <div className="space-y-10">
+      <header className="flex flex-col md:flex-row md:items-end md:justify-between gap-6">
+        <div>
+          <h1 className="text-display-hero font-display tracking-tight uppercase leading-none">
+            Group Standings
+          </h1>
+          <div className="mt-3 flex items-center gap-4">
+            <span className="px-3 py-1 border border-primary/60 text-primary text-label-caps uppercase rounded">
+              Phase 1: Groups
+            </span>
+            <span className="text-on-surface-variant text-label-caps uppercase">
+              Live simulation
+            </span>
+          </div>
+        </div>
+      </header>
 
       <motion.div
-        className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5"
+        className="grid grid-cols-1 xl:grid-cols-2 2xl:grid-cols-3 gap-6"
         initial="hidden"
         animate="visible"
         transition={{ staggerChildren: 0.03 }}
@@ -48,67 +59,101 @@ export function Groups() {
 
 function GroupCard({ group }: { group: Group }) {
   return (
-    <div className="glass-card">
-      <div className="flex items-baseline gap-3 mb-4">
-        <div className="text-display-hero font-display leading-none">{group.name}</div>
-        <div className="text-label-caps uppercase text-on-surface-variant">Group</div>
+    <div className="glass-card !p-0 overflow-hidden flex flex-col">
+      <div className="bg-white/5 px-6 py-4 flex justify-between items-center border-b border-white/10">
+        <h3 className="text-headline-md font-display tracking-tight">GROUP {group.name}</h3>
+        <span className="text-label-caps uppercase text-on-surface-variant">
+          Qualified: 2 + Best 3rd
+        </span>
       </div>
-      <table className="w-full text-body-md">
-        <thead className="text-label-caps uppercase text-on-surface-variant">
-          <tr>
-            <th className="text-left pb-2">Team</th>
-            <th className="text-center pb-2 w-7">P</th>
-            <th className="text-center pb-2 w-7">W</th>
-            <th className="text-center pb-2 w-7">D</th>
-            <th className="text-center pb-2 w-7">L</th>
-            <th className="text-center pb-2 w-9">GD</th>
-            <th className="text-center pb-2 w-9">Pts</th>
-          </tr>
-        </thead>
-        <tbody>
-          {group.standings.map((row, idx) => (
-            <StandingsRow key={row.teamId} row={row} position={idx + 1} />
-          ))}
-        </tbody>
-      </table>
+      <div className="overflow-x-auto">
+        <table className="w-full text-left border-collapse table-fixed">
+          <thead>
+            <tr className="text-[10px] font-bold tracking-[0.1em] uppercase text-on-surface-variant border-b border-white/5">
+              <th className="pl-4 pr-2 py-3 w-9">Pos</th>
+              <th className="pl-2 pr-1 py-3">Team</th>
+              <th className="px-0.5 py-3 text-center w-6">P</th>
+              <th className="px-0.5 py-3 text-center w-6">W</th>
+              <th className="px-0.5 py-3 text-center w-6">D</th>
+              <th className="px-0.5 py-3 text-center w-6">L</th>
+              <th className="px-0.5 py-3 text-center w-6">GF</th>
+              <th className="px-0.5 py-3 text-center w-6">GA</th>
+              <th className="px-0.5 py-3 text-center w-8">GD</th>
+              <th className="pl-1 pr-4 py-3 text-right w-10">Pts</th>
+            </tr>
+          </thead>
+          <tbody className="font-display tracking-tight">
+            {group.standings.map((row, idx) => (
+              <StandingsRow key={row.teamId} row={row} position={idx + 1} />
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   )
 }
 
 function StandingsRow({ row, position }: { row: GroupStandingRow; position: number }) {
-  const positionColor =
-    position <= 2
-      ? 'text-primary'
-      : position === 3
-        ? 'text-tertiary'
-        : 'text-on-surface-variant'
+  const qualifies = position <= 2
+  const bestThird = position === 3
+  const eliminated = position === 4
+
+  const rowClasses = [
+    'border-b border-white/5 last:border-b-0 transition-colors',
+    qualifies && 'bg-primary/[0.06] border-l-4 border-l-primary',
+    bestThird && 'bg-tertiary/[0.05] border-l-4 border-l-tertiary',
+    eliminated && 'opacity-60',
+  ]
+    .filter(Boolean)
+    .join(' ')
+
+  const posColor = qualifies
+    ? 'text-primary'
+    : bestThird
+      ? 'text-tertiary'
+      : 'text-on-surface-variant'
+
+  const ptsColor = qualifies
+    ? 'text-primary'
+    : bestThird
+      ? 'text-tertiary'
+      : 'text-on-surface'
+
+  const gdColor =
+    row.goalDiff > 0 ? 'text-primary/90' : row.goalDiff < 0 ? 'text-error/90' : 'text-on-surface-variant'
 
   return (
-    <tr className="border-t border-white/5">
-      <td className="py-2">
+    <tr className={rowClasses}>
+      <td className={`pl-4 pr-2 py-3 font-bold tabular-nums text-body-md ${posColor}`}>
+        {position}
+      </td>
+      <td className="pl-2 pr-1 py-3">
         <Link
           to={`/teams/${row.teamId}`}
-          className="flex items-center gap-2 hover:text-primary transition"
+          className="flex items-center gap-2 hover:text-primary transition min-w-0"
         >
-          <span className={`text-label-caps tabular-nums ${positionColor}`}>
-            {position}
+          <span
+            aria-hidden
+            className="inline-flex items-center justify-center w-6 h-4 rounded-sm bg-white/5 text-sm leading-none shrink-0"
+            style={{ fontFamily: 'apple color emoji, segoe ui emoji, noto color emoji, sans-serif' }}
+          >
+            {row.flagEmoji ?? '🏳️'}
           </span>
-          <span className="font-semibold tracking-wide">{row.teamCode}</span>
+          <span className="font-sans uppercase tracking-tight text-[13px] truncate">
+            {row.teamName}
+          </span>
         </Link>
       </td>
-      <td className="text-center tabular-nums">{row.played}</td>
-      <td className="text-center tabular-nums">{row.won}</td>
-      <td className="text-center tabular-nums">{row.drawn}</td>
-      <td className="text-center tabular-nums">{row.lost}</td>
-      <td
-        className={[
-          'text-center tabular-nums',
-          row.goalDiff > 0 ? 'text-primary/80' : row.goalDiff < 0 ? 'text-error/80' : '',
-        ].join(' ')}
-      >
+      <td className="px-0.5 py-3 text-center tabular-nums text-body-md">{row.played}</td>
+      <td className="px-0.5 py-3 text-center tabular-nums text-body-md">{row.won}</td>
+      <td className="px-0.5 py-3 text-center tabular-nums text-body-md">{row.drawn}</td>
+      <td className="px-0.5 py-3 text-center tabular-nums text-body-md">{row.lost}</td>
+      <td className="px-0.5 py-3 text-center tabular-nums text-body-md">{row.goalsFor}</td>
+      <td className="px-0.5 py-3 text-center tabular-nums text-body-md">{row.goalsAgainst}</td>
+      <td className={`px-0.5 py-3 text-center tabular-nums text-body-md ${gdColor}`}>
         {row.goalDiff > 0 ? `+${row.goalDiff}` : row.goalDiff}
       </td>
-      <td className="text-center font-display tabular-nums text-headline-md">
+      <td className={`pl-1 pr-4 py-3 text-right font-display tabular-nums text-headline-md ${ptsColor}`}>
         {row.points}
       </td>
     </tr>
@@ -118,9 +163,9 @@ function StandingsRow({ row, position }: { row: GroupStandingRow; position: numb
 function Legend() {
   return (
     <div className="flex flex-wrap gap-6 text-body-md text-on-surface-variant">
-      <Item color="bg-primary" label="Top 2 — qualifies for Round of 32" />
-      <Item color="bg-tertiary" label="3rd — best-eight playoff" />
-      <Item color="bg-on-surface-variant" label="4th — eliminated" />
+      <Item color="bg-primary" label="Top 2 — direct qualification (Round of 32)" />
+      <Item color="bg-tertiary" label="3rd — best-third playoff" />
+      <Item color="bg-on-surface-variant/60" label="4th — eliminated" />
     </div>
   )
 }
@@ -128,7 +173,7 @@ function Legend() {
 function Item({ color, label }: { color: string; label: string }) {
   return (
     <div className="flex items-center gap-2">
-      <span className={`inline-block w-2 h-2 rounded-full ${color}`} />
+      <span className={`inline-block w-2.5 h-2.5 rounded-sm ${color}`} />
       <span>{label}</span>
     </div>
   )
