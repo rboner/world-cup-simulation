@@ -16,3 +16,43 @@ dependencies {
     testImplementation("org.springframework.boot:spring-boot-starter-test")
     testImplementation("org.assertj:assertj-core")
 }
+
+// Bundle the Vite-built frontend into the Spring Boot jar's static/ resources.
+val frontendDir = rootProject.file("frontend")
+val frontendDist = frontendDir.resolve("dist")
+val staticTarget = layout.projectDirectory.dir("src/main/resources/static")
+
+val bundleFrontend by tasks.registering(Exec::class) {
+    group = "build"
+    description = "Run `npm run build` inside frontend/ to populate dist."
+    workingDir = frontendDir
+    commandLine("npm", "run", "build")
+    inputs.files(frontendDir.resolve("src"))
+        .ignoreEmptyDirectories()
+        .withPathSensitivity(org.gradle.api.tasks.PathSensitivity.RELATIVE)
+    inputs.files(frontendDir.resolve("package.json"),
+                 frontendDir.resolve("package-lock.json"),
+                 frontendDir.resolve("vite.config.ts"),
+                 frontendDir.resolve("tailwind.config.ts"),
+                 frontendDir.resolve("index.html"))
+    outputs.dir(frontendDist)
+}
+
+val copyFrontendToStatic by tasks.registering(Copy::class) {
+    group = "build"
+    description = "Copy frontend/dist into backend's static/ resources."
+    dependsOn(bundleFrontend)
+    from(frontendDist)
+    into(staticTarget)
+}
+
+tasks.named("processResources") {
+    dependsOn(copyFrontendToStatic)
+}
+
+tasks.named("clean") {
+    doLast {
+        staticTarget.asFile.deleteRecursively()
+    }
+}
+
