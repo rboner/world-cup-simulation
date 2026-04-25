@@ -94,6 +94,8 @@ export const api = {
     return http<Match[]>(`/api/matches${q.toString() ? `?${q}` : ''}`)
   },
   match: (id: number) => http<MatchDetail>(`/api/matches/${id}`),
+  watch: (id: number) => http<{ streamId: string; wsUrl: string }>(
+    `/api/matches/${id}/watch`, { method: 'POST' }),
   simInstant: (id: number) => http<MatchDetail>(`/api/matches/${id}/sim-instant`, { method: 'POST' }),
   simMatchday: () => http<{ simulated: number; tournament: Tournament }>(
     '/api/controls/sim-matchday', { method: 'POST' }),
