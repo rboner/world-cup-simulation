@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { api, type Team, type Player } from '../api/client'
+import { api, type Team, type Player, type Match, type Tournament } from '../api/client'
 import { computeAge } from '../utils/age'
 import { MARQUEE_PLAYERS } from '../data/marqueePlayers'
 
@@ -17,11 +17,26 @@ export function TeamProfile() {
   })
   const { data: allTeams } = useQuery({ queryKey: ['teams'], queryFn: api.teams })
   const { data: groups } = useQuery({ queryKey: ['groups'], queryFn: api.groups })
+  const { data: tournament } = useQuery({ queryKey: ['tournament'], queryFn: api.tournament })
+  const { data: matches } = useQuery({
+    queryKey: ['matches', { teamId }],
+    queryFn: () => api.matches({ teamId }),
+    enabled: !!teamId,
+    refetchInterval: 5000,
+  })
 
   if (squadLoading || !squadData) return <div>Loading…</div>
   const { team, players } = squadData
 
   const marquee = pickMarquee(players, team.code)
+  const upcoming = (matches ?? [])
+    .filter((m) => m.status === 'PENDING')
+    .sort(
+      (a, b) =>
+        (a.matchday ?? 99) - (b.matchday ?? 99) || a.kickoffOrder - b.kickoffOrder,
+    )
+    .slice(0, 3)
+  const stageLabel = tournament ? STAGE_LABEL[tournament.stage] : 'FIXTURES'
 
   const fifaRank = computeFifaRank(team, allTeams ?? [])
   const groupLetter = groups?.find((g) => g.id === team.groupId)?.name ?? '—'
@@ -39,7 +54,7 @@ export function TeamProfile() {
               photoUrl={marquee.photoUrl}
             />
           )}
-          <SlotPlaceholder label="UPCOMING MATCHES" />
+          <ScheduleCard label={stageLabel} matches={upcoming} />
         </div>
         <div className="lg:col-span-8 space-y-6 lg:space-y-8">
           <SlotPlaceholder label="26-MAN SQUAD LIST" />
@@ -67,6 +82,27 @@ const KEY_ATTRS: Record<Player['position'], string[]> = {
   DEF: ['tackling', 'heading', 'positioning', 'pace'],
   MID: ['passing', 'composure', 'stamina', 'shooting'],
   ATT: ['shooting', 'finishing', 'pace', 'positioning'],
+}
+
+const STAGE_LABEL: Record<Tournament['stage'], string> = {
+  SETUP: 'FIXTURES',
+  GROUP: 'GROUP STAGE',
+  R32: 'ROUND OF 32',
+  R16: 'ROUND OF 16',
+  QF: 'QUARTER-FINAL',
+  SF: 'SEMI-FINAL',
+  FINAL: 'FINAL',
+  COMPLETE: 'FIXTURES',
+}
+
+function formatMatchDate(iso: string | null): { mon: string; day: string } {
+  if (!iso) return { mon: '—', day: '—' }
+  const d = new Date(iso)
+  if (Number.isNaN(d.getTime())) return { mon: '—', day: '—' }
+  return {
+    mon: d.toLocaleString('en-US', { month: 'short' }).toUpperCase(),
+    day: String(d.getDate()),
+  }
 }
 
 function avgKeyAttr(p: Player): number {
@@ -258,6 +294,51 @@ function AttrBar({ label, value }: { label: string; value: number }) {
         />
       </div>
     </div>
+  )
+}
+
+function ScheduleCard({ label, matches }: { label: string; matches: Match[] }) {
+  return (
+    <div className="glass-card !rounded-2xl !p-6">
+      <div className="flex items-center justify-between mb-5">
+        <h4 className="text-label-caps uppercase">{label}</h4>
+      </div>
+      {matches.length === 0 ? (
+        <p className="text-on-surface-variant text-body-md text-center py-6">
+          No upcoming matches
+        </p>
+      ) : (
+        <div className="space-y-3">
+          {matches.map((m) => (
+            <ScheduleRow key={m.id} match={m} />
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
+function ScheduleRow({ match }: { match: Match }) {
+  const { mon, day } = formatMatchDate(match.playedAt)
+  return (
+    <Link
+      to={`/match/${match.id}`}
+      className="flex items-center gap-4 p-3 rounded-xl bg-white/5 hover:bg-white/10 transition-colors"
+    >
+      <div className="text-center min-w-[44px]">
+        <p className="text-label-caps uppercase text-on-surface-variant">{mon}</p>
+        <p className="text-headline-md font-display tracking-tight">{day}</p>
+      </div>
+      <div className="flex-1 flex items-center justify-between gap-2 min-w-0">
+        <span className="text-body-md font-bold uppercase truncate">
+          {match.homeCode ?? match.homeSource ?? '?'}
+        </span>
+        <span className="text-label-caps uppercase text-on-surface-variant">VS</span>
+        <span className="text-body-md font-bold uppercase truncate text-right">
+          {match.awayCode ?? match.awaySource ?? '?'}
+        </span>
+      </div>
+    </Link>
   )
 }
 
