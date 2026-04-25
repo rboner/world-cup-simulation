@@ -95,14 +95,28 @@ const STAGE_LABEL: Record<Tournament['stage'], string> = {
   COMPLETE: 'FIXTURES',
 }
 
-function formatMatchDate(iso: string | null): { mon: string; day: string } {
-  if (!iso) return { mon: '—', day: '—' }
-  const d = new Date(iso)
-  if (Number.isNaN(d.getTime())) return { mon: '—', day: '—' }
-  return {
-    mon: d.toLocaleString('en-US', { month: 'short' }).toUpperCase(),
-    day: String(d.getDate()),
+function stageShortName(stage: string): string {
+  switch (stage) {
+    case 'R32':
+      return '32'
+    case 'R16':
+      return '16'
+    case 'QF':
+      return 'QF'
+    case 'SF':
+      return 'SF'
+    case 'FINAL':
+      return 'F'
+    case 'THIRD_PLACE':
+      return '3PL'
+    default:
+      return stage.slice(0, 3).toUpperCase()
   }
+}
+
+function matchLabel(match: Match): { line1: string; line2: string } {
+  if (match.matchday != null) return { line1: 'MD', line2: String(match.matchday) }
+  return { line1: 'RD', line2: stageShortName(match.stage) }
 }
 
 function avgKeyAttr(p: Player): number {
@@ -319,24 +333,23 @@ function ScheduleCard({ label, matches }: { label: string; matches: Match[] }) {
 }
 
 function ScheduleRow({ match }: { match: Match }) {
-  const { mon, day } = formatMatchDate(match.playedAt)
+  const { line1, line2 } = matchLabel(match)
+  const home = match.homeCode ?? match.homeSource ?? '?'
+  const away = match.awayCode ?? match.awaySource ?? '?'
   return (
     <Link
       to={`/match/${match.id}`}
+      aria-label={`Match details: ${home} versus ${away}, ${line1} ${line2}`}
       className="flex items-center gap-4 p-3 rounded-xl bg-white/5 hover:bg-white/10 transition-colors"
     >
       <div className="text-center min-w-[44px]">
-        <p className="text-label-caps uppercase text-on-surface-variant">{mon}</p>
-        <p className="text-headline-md font-display tracking-tight">{day}</p>
+        <p className="text-label-caps uppercase text-on-surface-variant">{line1}</p>
+        <p className="text-headline-md font-display tracking-tight">{line2}</p>
       </div>
       <div className="flex-1 flex items-center justify-between gap-2 min-w-0">
-        <span className="text-body-md font-bold uppercase truncate">
-          {match.homeCode ?? match.homeSource ?? '?'}
-        </span>
+        <span className="text-body-md font-bold uppercase truncate">{home}</span>
         <span className="text-label-caps uppercase text-on-surface-variant">VS</span>
-        <span className="text-body-md font-bold uppercase truncate text-right">
-          {match.awayCode ?? match.awaySource ?? '?'}
-        </span>
+        <span className="text-body-md font-bold uppercase truncate text-right">{away}</span>
       </div>
     </Link>
   )
