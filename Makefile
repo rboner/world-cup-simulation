@@ -34,8 +34,11 @@ build:
 build-backend: build  # legacy alias
 
 # Run the production JAR (after `make build`).
+# Bootstraps JAVA_HOME to JDK 21 since the bytecode is compiled to class-version 65 (Java 21);
+# Gradle's toolchain uses JDK 21 for compilation, but the shell's default `java` may still be JDK 17.
+JAVA21_HOME ?= /Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home
 run-jar:
-	java -jar backend/build/libs/$(shell ls backend/build/libs/ | grep -v plain | head -1)
+	JAVA_HOME=$(JAVA21_HOME) $(JAVA21_HOME)/bin/java -jar backend/build/libs/$(shell ls backend/build/libs/ | grep -v plain | head -1)
 
 # Wipe the local H2 database file (when migrations change during dev).
 # Gradle runs :backend tasks with the backend/ module as the working directory,
