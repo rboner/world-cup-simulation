@@ -57,3 +57,9 @@ Root `Makefile` extended with `make frontend-dev` and `make dev` running both.
 ---
 
 **Plan 7 onwards** will turn each placeholder page into the real Stitch-fidelity UI.
+
+---
+
+## Completion note
+
+**Plan 6 complete (2026-04-25).** `npm run build` produces a clean dist; routing, API client, AppShell, 5 placeholder pages all in place.
