@@ -59,6 +59,17 @@ export type Dashboard = {
   matchesRemaining: number
 }
 
+export type Player = {
+  id: number; name: string
+  position: 'GK' | 'DEF' | 'MID' | 'ATT'
+  subPosition: string
+  age: number; jerseyNumber: number | null
+  attributes: Record<string, number>
+  photoUrl: string | null
+}
+
+export type Squad = { team: Team; players: Player[] }
+
 async function http<T>(input: RequestInfo, init?: RequestInit): Promise<T> {
   const res = await fetch(input, init)
   if (!res.ok) throw new Error(`${res.status} ${res.statusText}`)
@@ -70,6 +81,7 @@ export const api = {
   resetTournament: () => http<Tournament>('/api/tournament/reset', { method: 'POST' }),
   teams: () => http<Team[]>('/api/teams'),
   team: (id: number) => http<Team>(`/api/teams/${id}`),
+  squad: (id: number) => http<Squad>(`/api/teams/${id}/squad`),
   groups: () => http<Group[]>('/api/groups'),
   bracket: () => http<Bracket>('/api/bracket'),
   dashboard: () => http<Dashboard>('/api/dashboard'),
