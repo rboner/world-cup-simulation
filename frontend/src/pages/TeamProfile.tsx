@@ -1,6 +1,9 @@
+import { useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { api, type Team } from '../api/client'
+import { api, type Team, type Player } from '../api/client'
+import { computeAge } from '../utils/age'
+import { MARQUEE_PLAYERS } from '../data/marqueePlayers'
 
 export function TeamProfile() {
   const { id } = useParams<{ id: string }>()
@@ -16,7 +19,9 @@ export function TeamProfile() {
   const { data: groups } = useQuery({ queryKey: ['groups'], queryFn: api.groups })
 
   if (squadLoading || !squadData) return <div>Loading…</div>
-  const { team } = squadData
+  const { team, players } = squadData
+
+  const marquee = pickMarquee(players, team.code)
 
   const fifaRank = computeFifaRank(team, allTeams ?? [])
   const groupLetter = groups?.find((g) => g.id === team.groupId)?.name ?? '—'
@@ -27,7 +32,7 @@ export function TeamProfile() {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
         <div className="lg:col-span-4 space-y-6 lg:space-y-8">
-          <SlotPlaceholder label="MARQUEE PLAYER" />
+          {marquee && <MarqueePlayerCard player={marquee.player} photoUrl={marquee.photoUrl} />}
           <SlotPlaceholder label="UPCOMING MATCHES" />
         </div>
         <div className="lg:col-span-8 space-y-6 lg:space-y-8">
@@ -49,6 +54,60 @@ function computeFifaRank(team: Team, all: Team[]): number | null {
   const sorted = [...all].sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0))
   const idx = sorted.findIndex((t) => t.id === team.id)
   return idx >= 0 ? idx + 1 : null
+}
+
+const KEY_ATTRS: Record<Player['position'], string[]> = {
+  GK: ['handling', 'reflexes', 'aerial_ability', 'positioning'],
+  DEF: ['tackling', 'heading', 'positioning', 'pace'],
+  MID: ['passing', 'composure', 'stamina', 'shooting'],
+  ATT: ['shooting', 'finishing', 'pace', 'positioning'],
+}
+
+function avgKeyAttr(p: Player): number {
+  const keys = KEY_ATTRS[p.position]
+  let sum = 0
+  let n = 0
+  for (const k of keys) {
+    if (p.attributes[k] != null) {
+      sum += p.attributes[k]
+      n++
+    }
+  }
+  return n === 0 ? 0 : sum / n
+}
+
+function overallRating(p: Player): number {
+  return Math.min(99, Math.floor(avgKeyAttr(p) * 5))
+}
+
+function topAttrs(p: Player, n: number): Array<{ key: string; value: number }> {
+  return Object.entries(p.attributes)
+    .filter(([, v]) => typeof v === 'number')
+    .map(([key, value]) => ({ key, value: value as number }))
+    .sort((a, b) => b.value - a.value)
+    .slice(0, n)
+}
+
+function initials(name: string): string {
+  const parts = name.trim().split(/\s+/)
+  if (parts.length === 0) return '?'
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase()
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
+}
+
+function pickMarquee(
+  squad: Player[],
+  teamCode: string,
+): { player: Player; photoUrl: string | null } | null {
+  if (squad.length === 0) return null
+  const curated = MARQUEE_PLAYERS[teamCode]
+  if (curated) {
+    const needle = curated.nameMatch.toLowerCase()
+    const match = squad.find((p) => p.name.toLowerCase().includes(needle))
+    if (match) return { player: match, photoUrl: curated.photoUrl }
+  }
+  const sorted = [...squad].sort((a, b) => overallRating(b) - overallRating(a))
+  return { player: sorted[0], photoUrl: sorted[0].photoUrl ?? null }
 }
 
 // ---------- subcomponents ----------
@@ -133,6 +192,65 @@ function StatPill({
       >
         {value}
       </p>
+    </div>
+  )
+}
+
+function MarqueePlayerCard({ player, photoUrl }: { player: Player; photoUrl: string | null }) {
+  const [photoFailed, setPhotoFailed] = useState(false)
+  const showPhoto = photoUrl != null && !photoFailed
+  const top3 = topAttrs(player, 3)
+  const age = computeAge(player.birthDate)
+
+  return (
+    <div className="glass-card !rounded-2xl !p-6 relative overflow-hidden group">
+      <p className="text-label-caps uppercase text-primary mb-6">Marquee Player</p>
+      <div
+        className="w-32 h-32 rounded-2xl overflow-hidden mb-6 border-2 border-primary/30 rotate-2 group-hover:rotate-0 transition-transform bg-surface-container-high flex items-center justify-center"
+      >
+        {showPhoto ? (
+          <img
+            src={photoUrl ?? undefined}
+            alt={player.name}
+            className="w-full h-full object-cover"
+            onError={() => setPhotoFailed(true)}
+            referrerPolicy="no-referrer"
+          />
+        ) : (
+          <span className="text-stat-value font-display text-primary">{initials(player.name)}</span>
+        )}
+      </div>
+      <h3 className="text-headline-md font-display uppercase tracking-tight truncate">
+        {player.name}
+      </h3>
+      <p className="text-on-surface-variant text-body-md mb-6">
+        {player.subPosition}
+        {age != null && ` · Age ${age}`}
+        {player.jerseyNumber != null && ` · #${player.jerseyNumber}`}
+      </p>
+      <div className="space-y-3">
+        {top3.map((a) => (
+          <AttrBar key={a.key} label={a.key} value={a.value} />
+        ))}
+      </div>
+    </div>
+  )
+}
+
+function AttrBar({ label, value }: { label: string; value: number }) {
+  const pct = Math.max(0, Math.min(100, (value / 20) * 100))
+  return (
+    <div>
+      <div className="flex justify-between text-label-caps uppercase mb-1">
+        <span className="text-on-surface tracking-widest">{label.replace(/_/g, ' ')}</span>
+        <span className="text-primary tabular-nums">{value}</span>
+      </div>
+      <div className="h-1.5 w-full bg-white/5 rounded-full overflow-hidden">
+        <div
+          className="h-full bg-gradient-to-r from-primary to-tertiary"
+          style={{ width: `${pct}%` }}
+        />
+      </div>
     </div>
   )
 }
