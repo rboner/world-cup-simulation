@@ -1,11 +1,9 @@
-import type { Config } from 'tailwindcss'
-
-export default {
+/** @type {import('tailwindcss').Config} */
+module.exports = {
   content: ['./index.html', './src/**/*.{ts,tsx}'],
   theme: {
     extend: {
       colors: {
-        // Stitch "Pitch Velocity" tokens
         surface: {
           DEFAULT: '#0b1326',
           dim: '#0b1326',
@@ -31,6 +29,7 @@ export default {
         },
         'on-surface': '#dae2fd',
         'on-surface-variant': '#b9ccb2',
+        'on-primary': '#003907',
         outline: '#84967e',
         error: '#ffb4ab',
       },
@@ -57,4 +56,4 @@ export default {
     },
   },
   plugins: [],
-} satisfies Config
+}

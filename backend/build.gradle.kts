@@ -33,7 +33,8 @@ val bundleFrontend by tasks.registering(Exec::class) {
     inputs.files(frontendDir.resolve("package.json"),
                  frontendDir.resolve("package-lock.json"),
                  frontendDir.resolve("vite.config.ts"),
-                 frontendDir.resolve("tailwind.config.ts"),
+                 frontendDir.resolve("tailwind.config.cjs"),
+                 frontendDir.resolve("postcss.config.cjs"),
                  frontendDir.resolve("index.html"))
     outputs.dir(frontendDist)
 }
@@ -44,6 +45,7 @@ val copyFrontendToStatic by tasks.registering(Copy::class) {
     dependsOn(bundleFrontend)
     from(frontendDist)
     into(staticTarget)
+    doFirst { staticTarget.asFile.deleteRecursively() }
 }
 
 tasks.named("processResources") {

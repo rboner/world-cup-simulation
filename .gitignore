@@ -39,6 +39,12 @@ frontend/dist/
 frontend/.vite/
 frontend/reference/
 
+# Built frontend bundle copied into Spring Boot static/ at build time
+backend/src/main/resources/static/
+
+# Playwright MCP screenshot/snapshot output
+.playwright-mcp/
+
 # Planning artifacts are tracked — do not ignore docs/
 seeder/data/*
 !seeder/data/.gitkeep
