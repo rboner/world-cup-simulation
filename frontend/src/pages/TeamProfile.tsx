@@ -1,143 +1,146 @@
 import { useParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { motion } from 'framer-motion'
-import { api, type Player } from '../api/client'
-import { computeAge } from '../utils/age'
-
-const POS_LABEL: Record<Player['position'], string> = {
-  GK: 'Goalkeepers',
-  DEF: 'Defenders',
-  MID: 'Midfielders',
-  ATT: 'Forwards',
-}
-
-const ORDER: Player['position'][] = ['GK', 'DEF', 'MID', 'ATT']
-
-const KEY_ATTRS: Record<Player['position'], string[]> = {
-  GK: ['handling', 'reflexes', 'aerial_ability', 'positioning'],
-  DEF: ['tackling', 'heading', 'positioning', 'pace'],
-  MID: ['passing', 'composure', 'stamina', 'shooting'],
-  ATT: ['shooting', 'finishing', 'pace', 'positioning'],
-}
+import { api, type Team } from '../api/client'
 
 export function TeamProfile() {
   const { id } = useParams<{ id: string }>()
   const teamId = Number(id)
-  const { data, isLoading } = useQuery({
+
+  const { data: squadData, isLoading: squadLoading } = useQuery({
     queryKey: ['squad', teamId],
     queryFn: () => api.squad(teamId),
     enabled: !!teamId,
     refetchInterval: 5000,
   })
+  const { data: allTeams } = useQuery({ queryKey: ['teams'], queryFn: api.teams })
+  const { data: groups } = useQuery({ queryKey: ['groups'], queryFn: api.groups })
 
-  if (isLoading || !data) return <div>Loading…</div>
-  const { team, players } = data
+  if (squadLoading || !squadData) return <div>Loading…</div>
+  const { team } = squadData
 
-  const grouped: Record<Player['position'], Player[]> = { GK: [], DEF: [], MID: [], ATT: [] }
-  for (const p of players) grouped[p.position].push(p)
-  for (const pos of ORDER) {
-    grouped[pos].sort((a, b) => avgAttr(b, KEY_ATTRS[pos]) - avgAttr(a, KEY_ATTRS[pos]))
-  }
+  const fifaRank = computeFifaRank(team, allTeams ?? [])
+  const groupLetter = groups?.find((g) => g.id === team.groupId)?.name ?? '—'
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6 lg:space-y-8">
+      <Hero team={team} fifaRank={fifaRank} groupLetter={groupLetter} />
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
+        <div className="lg:col-span-4 space-y-6 lg:space-y-8">
+          <SlotPlaceholder label="MARQUEE PLAYER" />
+          <SlotPlaceholder label="UPCOMING MATCHES" />
+        </div>
+        <div className="lg:col-span-8 space-y-6 lg:space-y-8">
+          <SlotPlaceholder label="26-MAN SQUAD LIST" />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
+            <SlotPlaceholder label="TEAM TACTICS" />
+            <SlotPlaceholder label="PREDICTED WIN %" />
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+// ---------- helpers ----------
+
+function computeFifaRank(team: Team, all: Team[]): number | null {
+  if (team.rating == null) return null
+  const sorted = [...all].sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0))
+  const idx = sorted.findIndex((t) => t.id === team.id)
+  return idx >= 0 ? idx + 1 : null
+}
+
+// ---------- subcomponents ----------
+
+function Hero({
+  team,
+  fifaRank,
+  groupLetter,
+}: {
+  team: Team
+  fifaRank: number | null
+  groupLetter: string
+}) {
+  return (
+    <section className="relative overflow-hidden rounded-3xl border border-white/10 h-72 md:h-96 flex items-end">
       <div
-        className="relative overflow-hidden rounded-xl border border-white/10 p-8 bg-surface-container"
+        aria-hidden
+        className="absolute inset-0 bg-gradient-to-tr from-surface-dim via-surface-container/60 to-surface-container-low"
+      />
+      <div
+        aria-hidden
+        className="absolute inset-0 flex items-center justify-end pr-8 select-none pointer-events-none"
       >
-        <div className="absolute inset-0 text-[12rem] leading-none opacity-10 select-none flex items-center justify-end pr-8">
-          {team.flagEmoji}
+        <span
+          className="text-[14rem] md:text-[18rem] leading-none opacity-[0.08]"
+          style={{ fontFamily: 'apple color emoji, segoe ui emoji, noto color emoji, sans-serif' }}
+        >
+          {team.flagEmoji ?? '🏳️'}
+        </span>
+      </div>
+      <div className="relative z-10 p-6 md:p-12 w-full flex flex-col md:flex-row md:items-end justify-between gap-6">
+        <div className="min-w-0">
+          <div className="flex items-center gap-4 mb-3">
+            <span
+              aria-hidden
+              className="inline-flex items-center justify-center w-12 h-8 rounded bg-white/5 text-xl leading-none border border-white/10 shrink-0"
+              style={{ fontFamily: 'apple color emoji, segoe ui emoji, noto color emoji, sans-serif' }}
+            >
+              {team.flagEmoji ?? '🏳️'}
+            </span>
+            {team.groupId != null && (
+              <span className="px-3 py-1 bg-primary/20 border border-primary/40 text-primary rounded text-label-caps uppercase">
+                Qualified
+              </span>
+            )}
+          </div>
+          <h1 className="text-display-hero font-display tracking-tight leading-none">
+            {team.code}
+          </h1>
+          <p className="text-headline-md text-on-surface-variant uppercase mt-2 truncate">
+            {team.name}
+          </p>
         </div>
-        <div className="relative">
-          <div className="text-label-caps uppercase text-on-surface-variant">
-            {team.confederation} • {team.code}
-          </div>
-          <div className="text-display-hero font-display tracking-tight">{team.name}</div>
-          <div className="flex items-baseline gap-3 mt-2">
-            <div className="text-label-caps uppercase text-on-surface-variant">Rating</div>
-            <div className="text-stat-value font-display text-primary">
-              {team.rating?.toFixed(0) ?? '—'}
-            </div>
-          </div>
+        <div className="flex gap-3 md:gap-4 shrink-0">
+          <StatPill label="FIFA Rank" value={fifaRank != null ? `#${fifaRank}` : '—'} accent="primary" />
+          <StatPill label="Group" value={groupLetter} />
+          <StatPill label="Rating" value={team.rating?.toFixed(0) ?? '—'} />
         </div>
       </div>
+    </section>
+  )
+}
 
-      <motion.div
-        className="space-y-6"
-        initial="hidden"
-        animate="visible"
-        transition={{ staggerChildren: 0.05 }}
-        variants={{}}
+function StatPill({
+  label,
+  value,
+  accent,
+}: {
+  label: string
+  value: string
+  accent?: 'primary'
+}) {
+  return (
+    <div className="glass-card !rounded-xl !p-3 md:!p-4 text-center min-w-[80px] md:min-w-[100px]">
+      <p className="text-label-caps uppercase text-on-surface-variant mb-1 whitespace-nowrap">
+        {label}
+      </p>
+      <p
+        className={`font-display tracking-tight tabular-nums ${
+          accent === 'primary' ? 'text-primary' : 'text-on-surface'
+        } text-headline-lg md:text-stat-value`}
       >
-        {ORDER.map((pos) => (
-          <motion.section
-            key={pos}
-            variants={{
-              hidden: { opacity: 0, y: 6 },
-              visible: { opacity: 1, y: 0 },
-            }}
-            transition={{ duration: 0.3 }}
-          >
-            <div className="text-label-caps uppercase text-on-surface-variant mb-3">
-              {POS_LABEL[pos]} ({grouped[pos].length})
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
-              {grouped[pos].map((p) => (
-                <PlayerCard key={p.id} player={p} keyAttrs={KEY_ATTRS[pos]} />
-              ))}
-            </div>
-          </motion.section>
-        ))}
-      </motion.div>
+        {value}
+      </p>
     </div>
   )
 }
 
-function avgAttr(p: Player, keys: string[]): number {
-  let sum = 0
-  let n = 0
-  for (const k of keys) {
-    if (p.attributes[k] != null) {
-      sum += p.attributes[k]
-      n++
-    }
-  }
-  return n === 0 ? 0 : sum / n
-}
-
-function PlayerCard({ player, keyAttrs }: { player: Player; keyAttrs: string[] }) {
+function SlotPlaceholder({ label }: { label: string }) {
   return (
-    <div className="glass-card !p-4 !rounded-md">
-      <div className="flex items-baseline justify-between mb-2">
-        <div className="font-semibold text-body-lg truncate pr-2">{player.name}</div>
-        <div className="text-label-caps uppercase text-on-surface-variant">{player.subPosition}</div>
-      </div>
-      <div className="text-body-md text-on-surface-variant mb-3">
-        Age {computeAge(player.birthDate) ?? '—'}
-        {player.jerseyNumber != null && ` • #${player.jerseyNumber}`}
-      </div>
-      <div className="space-y-1.5">
-        {keyAttrs.map((k) => (
-          <StatBar key={k} label={k} value={player.attributes[k] ?? 0} />
-        ))}
-      </div>
-    </div>
-  )
-}
-
-function StatBar({ label, value }: { label: string; value: number }) {
-  const pct = Math.max(0, Math.min(100, (value / 20) * 100))
-  return (
-    <div className="flex items-center gap-2 text-body-md">
-      <span className="text-label-caps uppercase text-on-surface-variant w-20 truncate">
-        {label.replace('_', ' ')}
-      </span>
-      <div className="flex-1 h-1.5 rounded-full bg-surface-container-low overflow-hidden">
-        <div
-          className="h-full bg-gradient-to-r from-primary to-tertiary"
-          style={{ width: `${pct}%` }}
-        />
-      </div>
-      <span className="font-display tabular-nums w-6 text-right">{value || '-'}</span>
+    <div className="glass-card !rounded-2xl flex items-center justify-center min-h-[160px] text-on-surface-variant">
+      <span className="text-label-caps uppercase tracking-widest opacity-60">{label}</span>
     </div>
   )
 }
