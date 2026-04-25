@@ -6,6 +6,9 @@ public final class MatchConstants {
 
     public static final int MATCH_MINUTES = 95;
     public static final int HALFTIME_MINUTE = 45;
+    public static final int EXTRA_TIME_END = 120;
+    public static final double EXTRA_TIME_INTENSITY = 0.65; // shots are ~35% rarer in ET
+    public static final int PENALTY_ROUNDS = 5;
     public static final int NEUTRAL_RATING = 75;
 
     public static final double P_SHOT_BASE = 0.14;

@@ -52,8 +52,9 @@ class CalibrationHarnessTest {
         Lineup a = uniformLineup(1L, 14);
         Lineup b = uniformLineup(2L, 14);
         EnumSet<EventType> seen = EnumSet.noneOf(EventType.class);
+        // Run as knockout matches so EXTRA_TIME / PENALTY_* event paths can fire on ties.
         for (int i = 0; i < 500 && seen.size() < EventType.values().length; i++) {
-            for (EngineEvent e : engine.simulate(new MatchInput(a, b, i)).events()) {
+            for (EngineEvent e : engine.simulate(new MatchInput(a, b, i, true)).events()) {
                 seen.add(e.type());
             }
         }

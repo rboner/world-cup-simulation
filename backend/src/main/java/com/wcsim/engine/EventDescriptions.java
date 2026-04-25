@@ -19,6 +19,15 @@ public final class EventDescriptions {
             case YELLOW -> primaryName + " is booked with a yellow card.";
             case RED -> primaryName + " is sent off! Red card.";
             case SUB -> primaryName + " is replaced by " + secondaryName + ".";
+            case EXTRA_TIME -> "Scores level — into extra time.";
+            case PENALTY_SHOOTOUT_START -> "We go to penalties.";
+            case PENALTY_GOAL -> primaryName + " buries the penalty.";
+            case PENALTY_MISS -> secondaryName == null
+                    ? primaryName + " misses the penalty."
+                    : secondaryName + " saves from " + primaryName + ".";
+            case PENALTY_SHOOTOUT_END -> primaryName == null
+                    ? "Shootout decided."
+                    : primaryName + " win the shootout.";
         };
     }
 }

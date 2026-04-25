@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
+import { useMemo } from 'react'
 import { api, type Group, type GroupStandingRow } from '../api/client'
 
 export function Groups() {
@@ -9,6 +10,8 @@ export function Groups() {
     queryFn: api.groups,
     refetchInterval: 2000,
   })
+
+  const advancingThirdIds = useMemo(() => computeBestThirds(data ?? []), [data])
 
   if (isLoading) return <div>Loading…</div>
   if (!data) return null
@@ -47,7 +50,7 @@ export function Groups() {
             }}
             transition={{ duration: 0.25 }}
           >
-            <GroupCard group={g} />
+            <GroupCard group={g} advancingThirdIds={advancingThirdIds} />
           </motion.div>
         ))}
       </motion.div>
@@ -57,7 +60,27 @@ export function Groups() {
   )
 }
 
-function GroupCard({ group }: { group: Group }) {
+function computeBestThirds(groups: Group[]): Set<number> {
+  // Top 8 of the 12 third-placed teams advance, ranked by points → GD → GF.
+  const thirds = groups
+    .map((g) => g.standings[2])
+    .filter((row): row is GroupStandingRow => Boolean(row))
+    .slice()
+    .sort((a, b) => {
+      if (b.points !== a.points) return b.points - a.points
+      if (b.goalDiff !== a.goalDiff) return b.goalDiff - a.goalDiff
+      return b.goalsFor - a.goalsFor
+    })
+  return new Set(thirds.slice(0, 8).map((r) => r.teamId))
+}
+
+function GroupCard({
+  group,
+  advancingThirdIds,
+}: {
+  group: Group
+  advancingThirdIds: Set<number>
+}) {
   return (
     <div className="glass-card !p-0 overflow-hidden flex flex-col">
       <div className="bg-white/5 px-6 py-4 flex justify-between items-center border-b border-white/10">
@@ -84,7 +107,12 @@ function GroupCard({ group }: { group: Group }) {
           </thead>
           <tbody className="font-display tracking-tight">
             {group.standings.map((row, idx) => (
-              <StandingsRow key={row.teamId} row={row} position={idx + 1} />
+              <StandingsRow
+                key={row.teamId}
+                row={row}
+                position={idx + 1}
+                advancingThirdIds={advancingThirdIds}
+              />
             ))}
           </tbody>
         </table>
@@ -93,10 +121,18 @@ function GroupCard({ group }: { group: Group }) {
   )
 }
 
-function StandingsRow({ row, position }: { row: GroupStandingRow; position: number }) {
+function StandingsRow({
+  row,
+  position,
+  advancingThirdIds,
+}: {
+  row: GroupStandingRow
+  position: number
+  advancingThirdIds: Set<number>
+}) {
   const qualifies = position <= 2
-  const bestThird = position === 3
-  const eliminated = position === 4
+  const bestThird = position === 3 && advancingThirdIds.has(row.teamId)
+  const eliminated = !qualifies && !bestThird
 
   const rowClasses = [
     'border-b border-white/5 last:border-b-0 transition-colors',
@@ -164,8 +200,8 @@ function Legend() {
   return (
     <div className="flex flex-wrap gap-6 text-body-md text-on-surface-variant">
       <Item color="bg-primary" label="Top 2 — direct qualification (Round of 32)" />
-      <Item color="bg-tertiary" label="3rd — best-third playoff" />
-      <Item color="bg-on-surface-variant/60" label="4th — eliminated" />
+      <Item color="bg-tertiary" label="Best 8 of 12 third-placed — also advance" />
+      <Item color="bg-on-surface-variant/60" label="Eliminated" />
     </div>
   )
 }

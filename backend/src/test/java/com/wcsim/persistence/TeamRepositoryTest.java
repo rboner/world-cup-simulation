@@ -31,10 +31,11 @@ class TeamRepositoryTest {
     }
 
     @Test
-    void findByConfederationUefaReturns18Teams() {
-        // 16 main UEFA qualifiers + 2 UEFA play-off winners (HUN, TUR) in V2 seed = 18
+    void findByConfederationUefaReturns16Teams() {
+        // V5 reshapes the seed to match the actual WC 2026 confederations:
+        // UEFA loses 2 (SRB → JOR/AFC, HUN → COD/CAF) for net 16 UEFA qualifiers.
         List<Team> uefa = repo.findByConfederation(Confederation.UEFA);
-        assertThat(uefa).hasSize(18);
+        assertThat(uefa).hasSize(16);
     }
 
     @Test

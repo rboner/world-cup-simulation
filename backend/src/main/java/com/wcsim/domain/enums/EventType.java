@@ -9,5 +9,10 @@ public enum EventType {
     SAVE,
     YELLOW,
     RED,
-    SUB
+    SUB,
+    EXTRA_TIME,
+    PENALTY_SHOOTOUT_START,
+    PENALTY_GOAL,
+    PENALTY_MISS,
+    PENALTY_SHOOTOUT_END
 }

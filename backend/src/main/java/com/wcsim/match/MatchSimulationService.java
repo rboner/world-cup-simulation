@@ -3,6 +3,7 @@ package com.wcsim.match;
 import com.wcsim.domain.Match;
 import com.wcsim.domain.MatchEvent;
 import com.wcsim.domain.Team;
+import com.wcsim.domain.enums.MatchStage;
 import com.wcsim.domain.enums.MatchStatus;
 import com.wcsim.engine.EngineEvent;
 import com.wcsim.engine.MatchEngine;
@@ -54,10 +55,12 @@ public class MatchSimulationService {
         Team away = teamRepository.findById(match.getAwayTeamId()).orElseThrow();
         long seed = seedFor(match);
 
+        boolean knockout = match.getStage() != MatchStage.GROUP;
         MatchInput input = new MatchInput(
                 lineupBuilder.buildFor(home),
                 lineupBuilder.buildFor(away),
-                seed);
+                seed,
+                knockout);
         MatchOutput output = engine.simulate(input);
 
         persistEvents(match, output, home, away);
