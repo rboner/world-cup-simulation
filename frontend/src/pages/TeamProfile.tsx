@@ -39,6 +39,27 @@ export function TeamProfile() {
     .slice(0, 3)
   const stageLabel = tournament ? STAGE_LABEL[tournament.stage] : 'FIXTURES'
 
+  const nextMatch = upcoming[0] ?? null
+  const opponentId =
+    nextMatch != null
+      ? nextMatch.homeTeamId === team.id
+        ? nextMatch.awayTeamId
+        : nextMatch.homeTeamId
+      : null
+  const opponent = opponentId != null ? allTeams?.find((t) => t.id === opponentId) ?? null : null
+
+  let winInfo: { pct: number; oppCode: string; confidence: 'HIGH' | 'MEDIUM' | 'LOW' } | null = null
+  if (team.rating != null && opponent?.rating != null && opponent.code) {
+    const pct = eloWinProb(team.rating, opponent.rating) * 100
+    winInfo = {
+      pct,
+      oppCode: opponent.code,
+      confidence: confidenceLabel(team.rating - opponent.rating),
+    }
+  }
+
+  const tactics = team.confederation ? TACTICS[team.confederation] : undefined
+
   const fifaRank = computeFifaRank(team, allTeams ?? [])
   const groupLetter = groups?.find((g) => g.id === team.groupId)?.name ?? '—'
 
@@ -60,8 +81,8 @@ export function TeamProfile() {
         <div className="lg:col-span-8 space-y-6 lg:space-y-8">
           <SquadTable players={rankedSquad} />
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
-            <SlotPlaceholder label="TEAM TACTICS" />
-            <SlotPlaceholder label="PREDICTED WIN %" />
+            <TacticsCard tactics={tactics} />
+            {winInfo != null ? <PredictedWinCard {...winInfo} /> : <div />}
           </div>
         </div>
       </div>
@@ -101,6 +122,26 @@ const STAGE_LABEL: Record<Tournament['stage'], string> = {
   SF: 'SEMI-FINAL',
   FINAL: 'FINAL',
   COMPLETE: 'FIXTURES',
+}
+
+const TACTICS: Record<string, { style: string; tags: [string, string] }> = {
+  UEFA: { style: 'Possession-Based 4-3-3', tags: ['TIKI-TAKA', 'OVERLAP'] },
+  CONMEBOL: { style: 'Skillful Attacking 4-2-3-1', tags: ['DRIBBLE', 'FLAIR'] },
+  CONCACAF: { style: 'High-Press Verticality 4-3-3', tags: ['COUNTER-ATTACK', 'OVERLAP'] },
+  AFC: { style: 'Disciplined Block 4-4-2', tags: ['COMPACT', 'COUNTER'] },
+  CAF: { style: 'Athletic Pressing 4-3-3', tags: ['PRESSURE', 'WING-PLAY'] },
+  OFC: { style: 'Direct Play 4-4-2', tags: ['LONG-BALL', 'PHYSICAL'] },
+}
+
+function eloWinProb(teamRating: number, oppRating: number): number {
+  return 1 / (1 + Math.pow(10, (oppRating - teamRating) / 400))
+}
+
+function confidenceLabel(diff: number): 'HIGH' | 'MEDIUM' | 'LOW' {
+  const abs = Math.abs(diff)
+  if (abs > 5) return 'HIGH'
+  if (abs > 2) return 'MEDIUM'
+  return 'LOW'
 }
 
 function stageShortName(stage: string): string {
@@ -422,6 +463,77 @@ function SquadRow({ player }: { player: Player }) {
         </span>
       </td>
     </tr>
+  )
+}
+
+function TacticsCard({
+  tactics,
+}: {
+  tactics?: { style: string; tags: [string, string] }
+}) {
+  return (
+    <div className="glass-card !rounded-2xl !p-6 flex flex-col justify-between min-h-[180px]">
+      <div>
+        <h4 className="text-label-caps uppercase text-on-surface-variant mb-3">Team Tactics</h4>
+        {tactics ? (
+          <p className="text-headline-md font-display tracking-tight mb-2">{tactics.style}</p>
+        ) : (
+          <p className="text-on-surface-variant">—</p>
+        )}
+      </div>
+      {tactics && (
+        <div className="mt-4 flex flex-wrap gap-2">
+          {tactics.tags.map((tag) => (
+            <span
+              key={tag}
+              className="px-3 py-1 bg-white/5 rounded text-label-caps uppercase border border-white/10"
+            >
+              {tag}
+            </span>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
+function PredictedWinCard({
+  pct,
+  oppCode,
+  confidence,
+}: {
+  pct: number
+  oppCode: string
+  confidence: 'HIGH' | 'MEDIUM' | 'LOW'
+}) {
+  const clamped = Math.max(0, Math.min(100, pct))
+  return (
+    <div className="glass-card !rounded-2xl !p-6 border-primary/20 relative overflow-hidden min-h-[180px]">
+      <div
+        aria-hidden
+        className="absolute right-[-30px] top-[-30px] w-40 h-40 bg-primary/10 rounded-full blur-3xl"
+      />
+      <h4 className="text-label-caps uppercase text-on-surface-variant mb-3">Predicted Win %</h4>
+      <p className="text-label-caps uppercase text-on-surface-variant mb-3">vs {oppCode}</p>
+      <div className="flex items-end gap-2 mb-4">
+        <span className="text-stat-value font-display text-primary tabular-nums">
+          {clamped.toFixed(1)}
+        </span>
+        <span className="text-body-md font-bold text-on-surface-variant mb-2">%</span>
+      </div>
+      <p className="text-label-caps uppercase text-on-surface-variant mb-2">
+        Confidence: {confidence}
+      </p>
+      <div className="h-2 w-full bg-white/5 rounded-full overflow-hidden">
+        <div
+          className="h-full bg-primary"
+          style={{
+            width: `${clamped}%`,
+            boxShadow: '0 0 20px rgba(0, 255, 65, 0.4)',
+          }}
+        />
+      </div>
+    </div>
   )
 }
 
