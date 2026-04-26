@@ -35,8 +35,9 @@ export const MARQUEE_PLAYERS: Record<string, MarqueePlayer> = {
     photoUrl: 'https://upload.wikimedia.org/wikipedia/commons/f/ff/Alphonso_Davies_in_2022.jpg',
   },
   CUW: {
-    nameMatch: 'Navas',
-    photoUrl: 'https://upload.wikimedia.org/wikipedia/commons/d/dc/Keylor_Navas_2018_%28cropped%29.jpg',
+    nameMatch: 'Martínez',
+    photoUrl:
+      'https://upload.wikimedia.org/wikipedia/commons/3/34/Alonso_Mart%C3%ADnez_NYCFC_vs_DC_United_on_Aug_30_2025-013_%28cropped%29.jpg',
   },
   HAI: {
     nameMatch: 'Bailey',
@@ -44,7 +45,7 @@ export const MARQUEE_PLAYERS: Record<string, MarqueePlayer> = {
       'https://upload.wikimedia.org/wikipedia/commons/f/f7/Leon_Bailey_bei_der_Saisoneroeffnung_August_2018.jpg',
   },
   MEX: {
-    nameMatch: 'Lozano',
+    nameMatch: 'Hirving',
     photoUrl: 'https://upload.wikimedia.org/wikipedia/commons/e/e3/Hirving_Lozano.png',
   },
   PAN: {
@@ -220,7 +221,7 @@ export const MARQUEE_PLAYERS: Record<string, MarqueePlayer> = {
     photoUrl: 'https://upload.wikimedia.org/wikipedia/commons/5/52/Dominik_Szoboszlai_04012026_%281%29.jpg',
   },
   CPV: {
-    nameMatch: 'Onana',
+    nameMatch: 'André Onana',
     photoUrl: 'https://upload.wikimedia.org/wikipedia/commons/6/67/Andr%C3%A9_Onana.jpg',
   },
   EGY: {
