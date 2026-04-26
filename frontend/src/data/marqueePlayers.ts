@@ -16,13 +16,6 @@ export type MarqueePlayer = {
  *   3. If matched → use that player + photoUrl (with onError → initials fallback)
  *   4. Else → highest-overall computed marquee + initials avatar
  *
- * Note on V5-renamed teams: RSA, CPV, HAI, CUW, BIH, SWE, CZE, JOR, COD all
- * inherit the original Kaggle squad of the team they replaced (see V5 migration
- * comment), so the marquee here is picked from the *actual seeded squad*, not
- * the country whose flag the team now flies. This is cosmetically imperfect
- * (e.g. JOR's marquee is Vlahović, who is Serbian) but it's the only way every
- * entry can resolve against a real squad row.
- *
  * Updating: visit https://en.wikipedia.org/wiki/<player_name>, right-click the
  * lead photo → "Copy image address". The upload.wikimedia.org URL is what to
  * paste into photoUrl. If a URL ever rots, the <img onError> handler shows
@@ -35,14 +28,13 @@ export const MARQUEE_PLAYERS: Record<string, MarqueePlayer> = {
     photoUrl: 'https://upload.wikimedia.org/wikipedia/commons/f/ff/Alphonso_Davies_in_2022.jpg',
   },
   CUW: {
-    nameMatch: 'Martínez',
+    nameMatch: 'Chong',
     photoUrl:
-      'https://upload.wikimedia.org/wikipedia/commons/3/34/Alonso_Mart%C3%ADnez_NYCFC_vs_DC_United_on_Aug_30_2025-013_%28cropped%29.jpg',
+      'https://upload.wikimedia.org/wikipedia/commons/f/fa/Tahith_Chong_%2838487929362%29.jpg',
   },
   HAI: {
-    nameMatch: 'Bailey',
-    photoUrl:
-      'https://upload.wikimedia.org/wikipedia/commons/f/f7/Leon_Bailey_bei_der_Saisoneroeffnung_August_2018.jpg',
+    nameMatch: 'Isidor',
+    photoUrl: 'https://upload.wikimedia.org/wikipedia/commons/3/38/Wilson_Isidor_2022.jpg',
   },
   MEX: {
     nameMatch: 'Hirving',
@@ -101,9 +93,9 @@ export const MARQUEE_PLAYERS: Record<string, MarqueePlayer> = {
       'https://upload.wikimedia.org/wikipedia/commons/4/40/Kevin_De_Bruyne_USMNT_v_Belgium_Mar_28_2026-64_%28cropped%29.jpg',
   },
   BIH: {
-    nameMatch: 'Donnarumma',
+    nameMatch: 'Dzeko',
     photoUrl:
-      'https://upload.wikimedia.org/wikipedia/commons/2/2d/Norway_Italy_-_June_2025_A_17_%28Gianluigi_Donnarumma%29.jpg',
+      'https://upload.wikimedia.org/wikipedia/commons/2/2c/20150331_2026_AUT_BIH_2177_Edin_D%C5%BEeko_%28cropped%29.jpg',
   },
   CRO: {
     nameMatch: 'Modri',
@@ -111,9 +103,9 @@ export const MARQUEE_PLAYERS: Record<string, MarqueePlayer> = {
       'https://upload.wikimedia.org/wikipedia/commons/1/1b/Ofrenda_de_la_Liga_y_la_Champions-57-L.Mill%C3%A1n_%2852109310843%29_%28Luka_Modri%C4%87%29.jpg',
   },
   CZE: {
-    nameMatch: 'Lewandowski',
+    nameMatch: 'Soucek',
     photoUrl:
-      'https://upload.wikimedia.org/wikipedia/commons/2/26/2019147183134_2019-05-27_Fussball_1.FC_Kaiserslautern_vs_FC_Bayern_M%C3%BCnchen_-_Sven_-_1D_X_MK_II_-_0228_-_B70I8527_%28cropped%29.jpg',
+      'https://upload.wikimedia.org/wikipedia/commons/d/d6/Tom%C3%A1%C5%A1_Sou%C4%8Dek_WHU.jpeg',
   },
   ENG: {
     nameMatch: 'Bellingham',
@@ -156,8 +148,8 @@ export const MARQUEE_PLAYERS: Record<string, MarqueePlayer> = {
     photoUrl: 'https://upload.wikimedia.org/wikipedia/commons/0/01/Granit_Xhaka_%28cropped%29.jpg',
   },
   SWE: {
-    nameMatch: 'Christensen',
-    photoUrl: 'https://upload.wikimedia.org/wikipedia/commons/6/6d/Andreas_Christensen_2019.jpg',
+    nameMatch: 'Gyökeres',
+    photoUrl: 'https://upload.wikimedia.org/wikipedia/commons/c/ce/Viktor_Gy%C3%B6keres_2018.jpg',
   },
   TUR: {
     nameMatch: 'alhano',
@@ -179,9 +171,9 @@ export const MARQUEE_PLAYERS: Record<string, MarqueePlayer> = {
     photoUrl: 'https://upload.wikimedia.org/wikipedia/commons/7/78/4822953_AE7I9053_%28cropped2%29.jpg',
   },
   JOR: {
-    nameMatch: 'Vlahovi',
+    nameMatch: 'Al-Tamari',
     photoUrl:
-      'https://upload.wikimedia.org/wikipedia/commons/d/d9/Incontro_con_le_squadre_finaliste_della_Coppa_Italia_di_calcio_Frecciarossa_Atalanta_-_Juventus_05_%28Du%C5%A1an_Vlahovi%C4%87%29.jpg',
+      'https://upload.wikimedia.org/wikipedia/commons/4/40/Al_taamari_asse_mhsc_2425.png',
   },
   JPN: {
     nameMatch: 'Kubo',
@@ -217,12 +209,13 @@ export const MARQUEE_PLAYERS: Record<string, MarqueePlayer> = {
     photoUrl: 'https://upload.wikimedia.org/wikipedia/commons/3/39/S%C3%A9bastien_Haller_2.jpg',
   },
   COD: {
-    nameMatch: 'Szoboszlai',
-    photoUrl: 'https://upload.wikimedia.org/wikipedia/commons/5/52/Dominik_Szoboszlai_04012026_%281%29.jpg',
+    nameMatch: 'Wissa',
+    photoUrl:
+      'https://upload.wikimedia.org/wikipedia/commons/9/9b/CAN_2023RD_Congo_2-1_Guin%C3%A9e_9939_%28cropped%29.jpg',
   },
   CPV: {
-    nameMatch: 'André Onana',
-    photoUrl: 'https://upload.wikimedia.org/wikipedia/commons/6/67/Andr%C3%A9_Onana.jpg',
+    nameMatch: 'Jovane Cabral',
+    photoUrl: 'https://upload.wikimedia.org/wikipedia/commons/1/11/JovaneCabral_2021.jpg',
   },
   EGY: {
     nameMatch: 'Salah',
@@ -237,8 +230,8 @@ export const MARQUEE_PLAYERS: Record<string, MarqueePlayer> = {
     photoUrl: 'https://upload.wikimedia.org/wikipedia/commons/f/f1/Achraf_Hakimi_vs_Niger%2C_5_Sept_2025.jpg',
   },
   RSA: {
-    nameMatch: 'Osimhen',
-    photoUrl: 'https://upload.wikimedia.org/wikipedia/commons/3/34/Victor-osimhen-nigeria-2024-3-4.jpg',
+    nameMatch: 'Foster',
+    photoUrl: 'https://upload.wikimedia.org/wikipedia/commons/f/fc/Lyle_Foster_29112025_%286%29.jpg',
   },
   SEN: {
     nameMatch: 'Mané',
