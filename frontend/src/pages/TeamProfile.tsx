@@ -537,10 +537,3 @@ function PredictedWinCard({
   )
 }
 
-function SlotPlaceholder({ label }: { label: string }) {
-  return (
-    <div className="glass-card !rounded-2xl flex items-center justify-center min-h-[160px] text-on-surface-variant">
-      <span className="text-label-caps uppercase tracking-widest opacity-60">{label}</span>
-    </div>
-  )
-}
