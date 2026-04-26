@@ -203,7 +203,7 @@ export const MARQUEE_PLAYERS: Record<string, MarqueePlayer> = {
   UZB: {
     nameMatch: 'Shomurodov',
     photoUrl:
-      'https://upload.wikimedia.org/wikipedia/commons/thumb/1/15/Eldor_Shomurodov_14_%C4%B0stanbul_Ba%C5%9Fak%C5%9Fehir_FK_20250731_%2810%29_%28cropped%29.jpg/3840px-Eldor_Shomurodov_14_%C4%B0stanbul_Ba%C5%9Fak%C5%9Fehir_FK_20250731_%2810%29_%28cropped%29.jpg',
+      'https://upload.wikimedia.org/wikipedia/commons/1/15/Eldor_Shomurodov_14_%C4%B0stanbul_Ba%C5%9Fak%C5%9Fehir_FK_20250731_%2810%29_%28cropped%29.jpg',
   },
 
   // CAF
