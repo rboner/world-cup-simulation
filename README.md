@@ -47,3 +47,5 @@ make wipe-db && make test
 ## License
 
 Personal project. Not for redistribution.
+## Design
+https://stitch.withgoogle.com/projects/866541978189537394?pli=1
